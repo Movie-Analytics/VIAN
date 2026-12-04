@@ -28,6 +28,8 @@ const DATA_DIR = 'vian'
 const FPS_TOLERANCE = 0.01
 const FRAME_COUNT_TOLERANCE = 0.01
 
+const UNSUPPORTED_CODECS = ['av1']
+
 const getDataPath = (projectId = '') => path.join(app.getPath('userData'), DATA_DIR, projectId)
 
 const getStorePath = (projectId, name) => path.join(getDataPath(projectId), `${name}.json`)
@@ -272,6 +274,25 @@ export const runScreenshotGeneration = (channel, videoPath, frame, videoId) => {
   })
 }
 
+// Returns true if the video can be used (supported codec, or the user chose to continue)
+const confirmCodecSupported = (codecName, continueLabel) => {
+  if (!UNSUPPORTED_CODECS.includes(codecName?.toLowerCase())) return true
+  const choice = dialog.showMessageBoxSync({
+    buttons: [continueLabel, 'Cancel'],
+    cancelId: 1,
+    defaultId: 1,
+    detail:
+      'This video is encoded with AV1, which VIAN does not support. Playback, screenshots and ' +
+      'shot detection may fail or show incorrect frames.\n\n' +
+      'To use this video, re-encode it as H.264 (for example with HandBrake or ffmpeg) and ' +
+      'open the re-encoded file instead.',
+    message: 'This video uses the AV1 codec.',
+    title: 'Unsupported video codec',
+    type: 'warning'
+  })
+  return choice === 0
+}
+
 export const getVideoInfo = (channel, videoPath, projectId) => {
   const worker = videoInfoWorker({ workerData: videoPath.replace('app://', '') })
   const job = jobManager.createWorkerJob(channel, 'video-info', worker, projectId)
@@ -299,6 +320,10 @@ export const getVideoInfo = (channel, videoPath, projectId) => {
             data.reason || 'The video reader could not open the file as a video.'
           )
         }
+        resolve(false)
+        return
+      }
+      if (!confirmCodecSupported(data.codecName, 'Open anyway')) {
         resolve(false)
         return
       }
@@ -461,7 +486,9 @@ const describeVideoMismatch = (project, video) => {
 // The import never reads the video, so a wrong one would silently misalign everything
 const confirmVideoMatches = async (projectId, videoFile) => {
   const project = loadStore('main', projectId)
-  const mismatch = describeVideoMismatch(project, await probeVideo(videoFile))
+  const video = await probeVideo(videoFile)
+  if (!video.error && !confirmCodecSupported(video.codecName, 'Import anyway')) return false
+  const mismatch = describeVideoMismatch(project, video)
   if (!mismatch) return true
 
   const choice = dialog.showMessageBoxSync({
