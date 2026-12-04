@@ -523,12 +523,15 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
+
+    <ConfirmDialog ref="confirmDialog" />
   </v-sheet>
 </template>
 
 <script>
 import { mapStores } from 'pinia'
 
+import ConfirmDialog from '@renderer/components/ConfirmDialog.vue'
 import SplitterContainer from '@renderer/components/SplitterContainer.vue'
 import TimelineCanvas from '@renderer/components/TimelineCanvas.vue'
 import api from '@renderer/api'
@@ -542,7 +545,7 @@ const CATEGORY_HEADER_HEIGHT = 27
 
 export default {
   name: 'Timelines',
-  components: { SplitterContainer, TimelineCanvas },
+  components: { ConfirmDialog, SplitterContainer, TimelineCanvas },
 
   data() {
     return {
@@ -754,7 +757,13 @@ export default {
       )
     },
 
-    deleteTimeline(id) {
+    async deleteTimeline(id) {
+      const confirmed = await this.$refs.confirmDialog.show({
+        text: this.$t('components.timelines.deleteWarningText'),
+        title: this.$t('components.timelines.deleteWarningTitle')
+      })
+      if (!confirmed) return
+
       this.undoableStore.deleteTimeline(id)
     },
 

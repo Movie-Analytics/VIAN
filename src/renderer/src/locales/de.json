@@ -326,6 +326,8 @@
     },
 
     "timelines": {
+      "deleteWarningTitle": "Diesen Track löschen?",
+      "deleteWarningText": "Soll dieser Track wirklich gelöscht werden?",
       "tooltips": {
         "addSegment": "Neues Segment an der Abspielposition hinzufügen",
         "setInPoint": "Start eines neuen Segments an der Abspielposition markieren (i)",

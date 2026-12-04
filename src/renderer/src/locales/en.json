@@ -324,6 +324,8 @@
     },
 
     "timelines": {
+      "deleteWarningTitle": "Delete this track?",
+      "deleteWarningText": "Are you sure you want to delete this track?",
       "tooltips": {
         "addSegment": "Add new segment at playhead",
         "setInPoint": "Mark the start of a new segment at the playhead (i)",
