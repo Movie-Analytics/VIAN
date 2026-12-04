@@ -49,7 +49,12 @@ const importMediaPkgTracks = async (mediaPkgFile, fps, trackNames) => {
 
   listTracks.forEach((track) => applyTags(track, shotsTimelines, vocabularies))
 
-  return { screenshotJobs, timelines, vocabularies }
+  return {
+    durationSeconds: video.duration_seconds ?? null,
+    screenshotJobs,
+    timelines,
+    vocabularies
+  }
 }
 
 console.log('Started mediapkg tracks import worker')

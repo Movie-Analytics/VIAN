@@ -588,6 +588,28 @@ export const listMediaPkgTracks = (mediaPkgFile) =>
     worker.on('error', reject)
   })
 
+// Returns true if the imported tracks fit the project's video, or the user chose to continue
+const confirmDurationMatches = (project, durationSeconds) => {
+  if (typeof durationSeconds !== 'number') return true
+  const projectSeconds = project.numFrames / project.fps
+  if (Math.abs(durationSeconds - projectSeconds) <= projectSeconds * FRAME_COUNT_TOLERANCE) {
+    return true
+  }
+  const choice = dialog.showMessageBoxSync({
+    buttons: ['Import anyway', 'Cancel'],
+    cancelId: 1,
+    defaultId: 1,
+    detail:
+      `Project video: ${projectSeconds.toFixed(1)} seconds\n` +
+      `Imported tracks: ${durationSeconds.toFixed(1)} seconds\n\n` +
+      'The imported annotations may not line up with this video.',
+    message: 'The imported tracks do not match the length of the video.',
+    title: 'Length mismatch',
+    type: 'warning'
+  })
+  return choice === 0
+}
+
 export const importMediaPkgIntoProject = (channel, projectId, mediaPkgFile, trackNames) => {
   const mainStore = loadStore('main', projectId)
   const worker = importMediaPkgTracksWorker({
@@ -595,7 +617,11 @@ export const importMediaPkgIntoProject = (channel, projectId, mediaPkgFile, trac
   })
   const job = jobManager.createWorkerJob(channel, 'import-mediapkg-tracks', worker, projectId)
 
-  worker.on('message', ({ timelines, vocabularies, screenshotJobs }) => {
+  worker.on('message', ({ durationSeconds, timelines, vocabularies, screenshotJobs }) => {
+    if (!confirmDurationMatches(mainStore, durationSeconds)) {
+      jobManager.updateJobStatus(channel, job.id, 'CANCELED')
+      return
+    }
     const storePath = getStorePath(projectId, 'undoable')
     const undoableStore = JSON.parse(fs.readFileSync(storePath, 'utf8'))
 
