@@ -56,6 +56,14 @@ $ uv run celery -b redis://localhost:6379/0 --result-backend redis://localhost:6
 $ uv run fastapi run main.py
 ```
 
+Or start `celery`, `fastapi`, and `vite` together with `make` (`redis` still has to be running):
+
+```bash
+$ cd server
+$ make install  # once, installs the Python dependencies with Python 3.12
+$ make dev
+```
+
 
 ### Deployment via Docker
 
