@@ -1,4 +1,6 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, webUtils } from 'electron'
+
+const pathOf = (file) => webUtils.getPathForFile(file)
 
 contextBridge.exposeInMainWorld('electronAPI', {
   exportAnnotations: (p, s, t) => ipcRenderer.send('export-annotations', p, s, t),
@@ -7,10 +9,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
   exportScreenshot: (p, s, a) => ipcRenderer.send('export-screenshot', p, s, a),
   exportScreenshots: (p, f, t) => ipcRenderer.send('export-screenshots', p, f, t),
   getVideoInfo: (arg, projectId) => ipcRenderer.invoke('get-video-info', arg, projectId),
-  importMediaPkg: (v, m) => ipcRenderer.send('import-mediapkg', v, m),
-  importMediaPkgIntoProject: (p, m, t) => ipcRenderer.send('import-mediapkg-into-project', p, m, t),
-  importProject: (arg, v, z) => ipcRenderer.send('import-project', arg, v, z),
-  listMediaPkgTracks: (m) => ipcRenderer.invoke('list-mediapkg-tracks', m),
+  importMediaPkg: (v, m) => ipcRenderer.send('import-mediapkg', pathOf(v), pathOf(m)),
+  importMediaPkgIntoProject: (p, m, t) =>
+    ipcRenderer.send('import-mediapkg-into-project', p, pathOf(m), t),
+  importProject: (v, z) => ipcRenderer.send('import-project', pathOf(v), pathOf(z)),
+  listMediaPkgTracks: (m) => ipcRenderer.invoke('list-mediapkg-tracks', pathOf(m)),
   loadStore: (arg1, arg2) => ipcRenderer.invoke('load-store', arg1, arg2),
   loadSubtitles: (p) => ipcRenderer.invoke('load-subtitles', p),
   logError: (msg) => ipcRenderer.send('log-error', msg),

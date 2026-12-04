@@ -297,12 +297,7 @@ export default {
     importProject() {
       this.tempStore.$reset()
       if (this.importTab === 'mediapkg') {
-        this.metaStore.importMediaPkg(
-          this.importMediaPkgVideoFile.path,
-          this.importMediaPkgFile.path
-        )
-      } else if (IS_ELECTRON) {
-        this.metaStore.importProject(this.importVideoFile.path, this.importZipFile.path)
+        this.metaStore.importMediaPkg(this.importMediaPkgVideoFile, this.importMediaPkgFile)
       } else {
         this.metaStore.importProject(this.importVideoFile, this.importZipFile)
       }

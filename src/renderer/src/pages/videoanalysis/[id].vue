@@ -939,7 +939,7 @@ export default {
     importMediaPkgIntoProjectClicked() {
       api.importMediaPkgIntoProject(
         this.mainStore.id,
-        this.importMediaPkgFile.path,
+        this.importMediaPkgFile,
         Array.from(this.importMediaPkgSelectedTracks)
       )
       this.importMediaPkgDialog = false
@@ -977,7 +977,7 @@ export default {
       this.importMediaPkgTracks = []
       this.importMediaPkgSelectedTracks = []
       if (!file) return
-      api.listMediaPkgTracks(file.path).then((tracks) => {
+      api.listMediaPkgTracks(file).then((tracks) => {
         this.importMediaPkgTracks = tracks
         this.importMediaPkgSelectedTracks = tracks.map((t) => t.trackName)
       })
