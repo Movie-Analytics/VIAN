@@ -52,7 +52,8 @@ const importMediaPkgTracks = async (mediaPkgFile, fps, trackNames) => {
     }
   }
 
-  listTracks.forEach((track) => applyTags(track, shotsTimelines, vocabularies))
+  const savedVocabularies = new Map()
+  listTracks.forEach((track) => applyTags(track, shotsTimelines, vocabularies, savedVocabularies))
 
   return {
     durationSeconds: video.duration_seconds ?? null,

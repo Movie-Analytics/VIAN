@@ -55,7 +55,8 @@ const importMediaPkg = async (videoPath, mediaPkgPath, dataPath) => {
     }
   }
 
-  listTracks.forEach((track) => applyTags(track, shotsTimelines, vocabularies))
+  const savedVocabularies = new Map()
+  listTracks.forEach((track) => applyTags(track, shotsTimelines, vocabularies, savedVocabularies))
 
   const mainStore = {
     fps,

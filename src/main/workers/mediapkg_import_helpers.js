@@ -76,39 +76,66 @@ const parseTag = (raw) => {
   return { categoryName: raw.slice(0, idx), tagName: raw.slice(idx + 1) }
 }
 
-export const applyTags = (track, shotsTimelines, vocabularies) => {
+const addCategory = (vocabulary, name) => {
+  const category = { id: crypto.randomUUID(), name, tags: [] }
+  vocabulary.categories.push(category)
+  return category
+}
+
+// A vocabulary rebuilt from the structure saved on export, with new ids
+const restoreVocabulary = (name, saved) => ({
+  categories: (saved.categories || []).map((c) => ({
+    id: crypto.randomUUID(),
+    name: c.name,
+    tags: (c.tags || []).map((tagName) => ({ id: crypto.randomUUID(), name: tagName }))
+  })),
+  id: crypto.randomUUID(),
+  name
+})
+
+// Links the tags track's parent timeline to a vocabulary and tags its
+// segments. savedVocabularies maps exported vocabulary ids to the
+// vocabularies built from them, so timelines that shared one share it again.
+export const applyTags = (track, shotsTimelines, vocabularies, savedVocabularies) => {
   const parent = shotsTimelines.get(track.parent)
   if (!parent) return
 
-  const vocabulary = {
-    categories: [],
-    id: crypto.randomUUID(),
-    name: vianMetadata(track).name || track.parent
+  const name = vianMetadata(track).name || track.parent
+  const saved = vianMetadata(track).vocabulary
+  let vocabulary = saved && savedVocabularies.get(saved.id)
+  if (!vocabulary) {
+    vocabulary = saved
+      ? restoreVocabulary(name, saved)
+      : { categories: [], id: crypto.randomUUID(), name }
+    vocabularies.push(vocabulary)
+    if (saved) savedVocabularies.set(saved.id, vocabulary)
   }
-  vocabularies.push(vocabulary)
   parent.vocabulary = vocabulary.id
 
-  const categoriesByName = new Map()
-  const tagIdByKey = new Map()
+  // "category/tag" -> tag id; when two tags share a name, the first is used
+  const tagIds = new Map()
+  for (const category of vocabulary.categories) {
+    for (const tag of category.tags) {
+      const key = `${category.name}/${tag.name}`
+      if (!tagIds.has(key)) tagIds.set(key, tag.id)
+    }
+  }
 
   track.rows.forEach((row, i) => {
     const segment = parent.data[i]
     if (!segment) return
     segment.vocabAnnotation = (row.annotations || []).map((raw) => {
-      const { categoryName, tagName } = parseTag(raw)
-      const key = `${categoryName} ${tagName}`
-      if (!tagIdByKey.has(key)) {
-        let category = categoriesByName.get(categoryName)
-        if (!category) {
-          category = { id: crypto.randomUUID(), name: categoryName, tags: [] }
-          categoriesByName.set(categoryName, category)
-          vocabulary.categories.push(category)
-        }
-        const tagId = crypto.randomUUID()
-        category.tags.push({ id: tagId, name: tagName })
-        tagIdByKey.set(key, tagId)
+      if (!tagIds.has(raw)) {
+        // A tag missing from the vocabulary, e.g. written by another tool
+        const { categoryName, tagName } = parseTag(raw)
+        const category =
+          vocabulary.categories.find((c) => c.name === categoryName) ||
+          addCategory(vocabulary, categoryName)
+        const tag = { id: crypto.randomUUID(), name: tagName }
+        category.tags.push(tag)
+        tagIds.set(raw, tag.id)
       }
-      return tagIdByKey.get(key)
+      return tagIds.get(raw)
     })
   })
 }

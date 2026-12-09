@@ -45,5 +45,8 @@ the track's manifest entry as `tool_data_model`: one entry per tool, keyed by
 tool name, whose content that tool defines. VIAN writes its own entry under
 `vian`, holding the track's original (cased) display name and, for screenshot
 tracks, `kind: "screenshots"`, so its importer can regenerate the frames
-instead of importing the track as a plain shots timeline. The reader returns
+instead of importing the track as a plain shots timeline. Tag tracks also
+carry the whole vocabulary (`vocabulary: { id, categories: [{ name, tags }] }`),
+so unused categories and tags are kept and timelines sharing a vocabulary
+share it again on import. The reader returns
 other tools' entries unchanged.

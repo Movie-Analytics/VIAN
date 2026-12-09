@@ -19,7 +19,7 @@ import {
 // tool_data_model under the `vian` key — see libs/mava-exchange-js/README.md.
 /* eslint-disable camelcase */
 
-const addShotsTimeline = (writer, videoId, timeline, fps, vocabIndex, trackName) => {
+const addShotsTimeline = (writer, videoId, timeline, fps, vocabIndex, vocabularies, trackName) => {
   const segments = sortedByStart(timeline)
   const name = trackName(timeline.name, timeline.id)
   const rows = segments.map((s) => ({
@@ -37,10 +37,10 @@ const addShotsTimeline = (writer, videoId, timeline, fps, vocabIndex, trackName)
     rows
   )
 
-  const hasTags = segments.some((s) => s.vocabAnnotation && s.vocabAnnotation.length)
-  if (!hasTags) return
+  const vocabulary = vocabularies.find((v) => v.id === timeline.vocabulary)
+  if (!vocabulary) return
 
-  const { tagInfo, vocabNameById } = vocabIndex
+  const { tagInfo } = vocabIndex
   const tagRows = segments.map((s) => ({
     annotations: (s.vocabAnnotation || [])
       .map((id) => tagCategoryLabel(tagInfo, id))
@@ -54,7 +54,20 @@ const addShotsTimeline = (writer, videoId, timeline, fps, vocabIndex, trackName)
       description: `Vocabulary tags for '${timeline.name}'`,
       name: `${name}_tags`,
       parent: name,
-      toolDataModel: { vian: { name: vocabNameById.get(timeline.vocabulary) || timeline.name } }
+      toolDataModel: {
+        vian: {
+          name: vocabulary.name,
+          // The whole vocabulary, so unused categories and tags survive and
+          // timelines sharing it share it again on import
+          vocabulary: {
+            categories: (vocabulary.categories || []).map((c) => ({
+              name: c.name,
+              tags: (c.tags || []).map((t) => t.name)
+            })),
+            id: vocabulary.id
+          }
+        }
+      }
     }),
     tagRows
   )
@@ -118,7 +131,8 @@ const exportMediaPkg = async (storePath, location, videoId, timelineIds) => {
     width: mainStore.width
   })
 
-  const vocabIndex = buildVocabIndex(undoableStore.vocabularies)
+  const vocabularies = undoableStore.vocabularies || []
+  const vocabIndex = buildVocabIndex(vocabularies)
   const trackName = makeUniqueNamer()
 
   const timelines = timelineIds
@@ -127,7 +141,7 @@ const exportMediaPkg = async (storePath, location, videoId, timelineIds) => {
 
   for (const timeline of timelines) {
     if (timeline.type === 'shots') {
-      addShotsTimeline(writer, videoId, timeline, fps, vocabIndex, trackName)
+      addShotsTimeline(writer, videoId, timeline, fps, vocabIndex, vocabularies, trackName)
     } else if (timeline.type === 'scalar') {
       addScalarTimeline(writer, videoId, timeline, fps, trackName)
     } else if (timeline.type.startsWith('screenshots')) {
