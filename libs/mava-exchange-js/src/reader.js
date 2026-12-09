@@ -5,6 +5,7 @@
 const yauzl = require('yauzl')
 const arrow = require('apache-arrow')
 const pq = require('parquet-wasm/node')
+const { MAVA_TYPES, checkToolDataModel } = require('./tracks')
 
 function readZipEntry(zipfile, entry) {
   return new Promise((resolve, reject) => {
@@ -43,8 +44,11 @@ function readZip(path) {
   })
 }
 
-/** Decodes list<string> `annotations` cells (Arrow Vector) into plain arrays. */
-function rowsFromParquetBuffer(buf, track) {
+/**
+ * Decodes rows into plain objects: list<string> `annotations` cells become
+ * arrays and INT64 `cluster_id` values (BigInt in Arrow) become numbers.
+ */
+function rowsFromParquetBuffer(buf) {
   const wasmTable = pq.readParquet(buf)
   const table = arrow.tableFromIPC(wasmTable.intoIPCStream())
   return table.toArray().map((row) => {
@@ -52,8 +56,31 @@ function rowsFromParquetBuffer(buf, track) {
     if (typeof obj.annotations?.toArray === 'function') {
       obj.annotations = obj.annotations.toArray()
     }
+    if (typeof obj.cluster_id === 'bigint') obj.cluster_id = Number(obj.cluster_id)
     return obj
   })
+}
+
+const KNOWN_TRACK_TYPES = new Set(Object.values(MAVA_TYPES))
+
+/**
+ * Returns a track's definition, checked the way mava-exchange 0.3's
+ * `track_def()` does: the type must be known and tool_data_model well
+ * formed. Like upstream, nothing is checked until a track is asked for, so
+ * one malformed track does not stop the others from being read.
+ */
+function trackDef(manifest, trackName) {
+  const track = (manifest.tracks || {})[trackName]
+  if (!track) throw new Error(`Track '${trackName}' not defined in manifest`)
+  if (!KNOWN_TRACK_TYPES.has(track.type)) {
+    throw new Error(`Unknown track type '${track.type}' for track '${trackName}'`)
+  }
+  try {
+    checkToolDataModel(track.tool_data_model)
+  } catch (err) {
+    throw new Error(`Track '${trackName}': ${err.message}`)
+  }
+  return track
 }
 
 async function readMediaPackage(path) {
@@ -64,7 +91,7 @@ async function readMediaPackage(path) {
     const tracks = {}
     for (const [trackName, filePath] of Object.entries(video.files || {})) {
       const track = manifest.tracks[trackName]
-      tracks[trackName] = { ...track, rows: rowsFromParquetBuffer(entriesByName.get(filePath), track) }
+      tracks[trackName] = { ...track, rows: rowsFromParquetBuffer(entriesByName.get(filePath)) }
     }
     return { ...video, tracks }
   })
@@ -78,4 +105,4 @@ async function readManifest(path) {
   return JSON.parse(entriesByName.get('manifest.json').toString('utf8'))
 }
 
-module.exports = { readManifest, readMediaPackage }
+module.exports = { readManifest, readMediaPackage, trackDef }

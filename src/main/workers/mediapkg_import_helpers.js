@@ -1,4 +1,22 @@
+const mava = require('mava-exchange-js')
 import { buildScalarDataFromSamples } from '../../shared/scalar_timeline'
+
+// VIAN's own track metadata, stored in its tool_data_model entry
+// Tracks whose definition passes mava-exchange's track check, as
+// [trackName, track] pairs. A malformed track is skipped with a warning
+// rather than failing the whole import.
+export const readableTracks = (manifest, tracks) =>
+  Object.entries(tracks).filter(([trackName]) => {
+    try {
+      mava.trackDef(manifest, trackName)
+      return true
+    } catch (err) {
+      console.warn(`Skipping track: ${err.message}`)
+      return false
+    }
+  })
+
+export const vianMetadata = (track) => track.tool_data_model?.vian || {}
 
 export const buildShotsTimeline = (name, track, fps) => ({
   data: track.rows.map((r) => ({
@@ -65,7 +83,7 @@ export const applyTags = (track, shotsTimelines, vocabularies) => {
   const vocabulary = {
     categories: [],
     id: crypto.randomUUID(),
-    name: track.vian?.name || track.parent
+    name: vianMetadata(track).name || track.parent
   }
   vocabularies.push(vocabulary)
   parent.vocabulary = vocabulary.id

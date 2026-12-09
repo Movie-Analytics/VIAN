@@ -1,5 +1,5 @@
 /**
- * Writer for .mediapkg archives — the JS counterpart of mava-exchange's
+ * Writer for .mediapkg archives — the JS counterpart of mava-exchange 0.3's
  * `writer.py`. Builds a manifest.json plus one Parquet file per (video,
  * track), zipped together.
  *
@@ -14,6 +14,7 @@ const arrow = require('apache-arrow')
 // The published root of parquet-wasm resolves to an ESM build; its `node`
 // subpath carries its own `{"type":"commonjs"}` and is plain `require`-able.
 const pq = require('parquet-wasm/node')
+const { MAVA_TYPES } = require('./tracks')
 
 const MAVA = 'http://example.org/mava/ontology#'
 
@@ -21,45 +22,68 @@ const FORMAT_VERSION = '0.2'
 
 const JSONLD_CONTEXT = {
   '@context': {
-    annotations: { '@id': 'mava:stringValue', '@type': 'xsd:string' },
-    end_seconds: { '@id': 'mava:endTime', '@type': 'xsd:decimal' },
+    xsd: 'http://www.w3.org/2001/XMLSchema#',
     mava: MAVA,
     start_seconds: { '@id': 'mava:atTime', '@type': 'xsd:decimal' },
-    xsd: 'http://www.w3.org/2001/XMLSchema#'
+    end_seconds: { '@id': 'mava:endTime', '@type': 'xsd:decimal' },
+    annotations: { '@id': 'mava:stringValue', '@type': 'xsd:string' },
+    numericValue: { '@id': 'mava:numericValue', '@type': 'xsd:decimal' },
+    x: { '@id': 'mava:x', '@type': 'xsd:decimal' },
+    y: { '@id': 'mava:y', '@type': 'xsd:decimal' },
+    w: { '@id': 'mava:width', '@type': 'xsd:decimal' },
+    h: { '@id': 'mava:height', '@type': 'xsd:decimal' },
+    det_score: { '@id': 'mava:detectionScore', '@type': 'xsd:decimal' },
+    cluster_id: { '@id': 'mava:clusterId', '@type': 'xsd:integer' },
+    label: { '@id': 'mava:identityLabel', '@type': 'xsd:string' }
   }
 }
 
-/** Arrow type to use for a given track column name. */
-function arrowTypeForColumn(column) {
-  if (column === 'start_seconds' || column === 'end_seconds') return new arrow.Float64()
-  if (column === 'annotations') return new arrow.Utf8()
-  // Dimension columns (ObservationSeries) are always numeric.
+/** Arrow type for a column of the given track type (SPEC.md §7 column types). */
+function arrowTypeForColumn(column, trackType) {
+  if (column === 'annotations') {
+    return trackType === MAVA_TYPES.ANNOTATION_LIST
+      ? new arrow.List(arrow.Field.new('element', new arrow.Utf8(), true))
+      : new arrow.Utf8()
+  }
+  if (trackType === MAVA_TYPES.REGION && column === 'cluster_id') return new arrow.Int64()
+  if (trackType === MAVA_TYPES.REGION && column === 'label') return new arrow.Utf8()
+  // start_seconds, end_seconds and dimension columns are DOUBLE.
   return new arrow.Float64()
 }
 
-/**
- * Builds an Arrow table from row objects, one column per `track.columns`,
- * in that declared order. `annotations` is treated as a list-of-strings
- * column when `listValued` is set (AnnotationListSeries).
- */
-function rowsToArrowTable(rows, track, { listValued = false } = {}) {
+/** Builds an Arrow table from row objects, one column per `track.columns`, in that order. */
+function rowsToArrowTable(rows, track) {
   const vectors = {}
   for (const column of track.columns) {
-    const values = rows.map((r) => (r[column] === undefined ? null : r[column]))
-    if (column === 'annotations' && listValued) {
-      vectors[column] = arrow.vectorFromArray(
-        values,
-        new arrow.List(arrow.Field.new('item', new arrow.Utf8(), true))
-      )
-    } else {
-      vectors[column] = arrow.vectorFromArray(values, arrowTypeForColumn(column))
-    }
+    const type = arrowTypeForColumn(column, track.type)
+    const values = rows.map((r) => {
+      const v = r[column] === undefined ? null : r[column]
+      return v !== null && arrow.DataType.isInt(type) ? BigInt(v) : v
+    })
+    vectors[column] = arrow.vectorFromArray(values, type)
   }
   return new arrow.Table(vectors)
 }
 
-function rowsToParquetBytes(rows, track, opts) {
-  const table = rowsToArrowTable(rows, track, opts)
+/** Throws unless every number in the manifest is finite, as JSON cannot hold NaN or infinity. */
+function manifestToJson(manifest) {
+  return JSON.stringify(
+    manifest,
+    (key, value) => {
+      if (typeof value === 'number' && !Number.isFinite(value)) {
+        throw new Error(
+          'Manifest contains a non-finite number (NaN or infinity), which JSON cannot ' +
+            'represent. Check numeric video metadata such as fps and duration_seconds.'
+        )
+      }
+      return value
+    },
+    2
+  )
+}
+
+function rowsToParquetBytes(rows, track) {
+  const table = rowsToArrowTable(rows, track)
   const ipcBytes = arrow.tableToIPC(table, 'stream')
   const wasmTable = pq.Table.fromIPCStream(ipcBytes)
   const writerProperties = new pq.WriterPropertiesBuilder()
@@ -81,7 +105,7 @@ class MediaPackageWriter {
     this.created = created
     this._videos = new Map() // videoId -> metadata
     this._tracks = new Map() // trackName -> track def
-    this._data = new Map() // videoId -> Map(trackName -> { rows, listValued })
+    this._data = new Map() // videoId -> Map(trackName -> rows)
   }
 
   addVideo(videoId, src, { title, durationSeconds, width, height, fps } = {}) {
@@ -93,7 +117,7 @@ class MediaPackageWriter {
       ...(width != null ? { width } : {}),
       ...(height != null ? { height } : {}),
       ...(fps != null ? { fps } : {}),
-      ...(durationSeconds != null ? { duration_seconds: durationSeconds } : {})
+      ...(durationSeconds ? { duration_seconds: durationSeconds } : {})
     })
     this._data.set(videoId, new Map())
     return this
@@ -103,11 +127,9 @@ class MediaPackageWriter {
    * @param {string} videoId Must have been registered with addVideo().
    * @param {object} track Track definition from tracks.js.
    * @param {object[]} rows Row objects keyed by the track's column names.
-   * @param {object} [opts]
-   * @param {boolean} [opts.listValued] Treat `annotations` as list<string>
-   *   (AnnotationListSeries) instead of string.
+   *   `annotations` is a string, or an array of strings for AnnotationListSeries.
    */
-  addTrack(videoId, track, rows, opts = {}) {
+  addTrack(videoId, track, rows) {
     if (!this._videos.has(videoId)) {
       throw new Error(`Unknown video '${videoId}'. Call addVideo() first.`)
     }
@@ -122,7 +144,13 @@ class MediaPackageWriter {
     } else {
       this._tracks.set(track.name, track)
     }
-    this._data.get(videoId).set(track.name, { listValued: !!opts.listValued, rows })
+    const missing = track.columns.filter((c) => rows.some((r) => !(c in r)))
+    if (missing.length) {
+      throw new Error(
+        `Rows for track '${track.name}' are missing columns: ${missing.sort().join(', ')}`
+      )
+    }
+    this._data.get(videoId).set(track.name, rows)
     return this
   }
 
@@ -148,6 +176,17 @@ class MediaPackageWriter {
 
     const created = this.created ? new Date(this.created) : new Date()
 
+    const filesMap = {}
+    for (const [videoId, tracks] of this._data) {
+      filesMap[videoId] = {}
+      for (const trackName of tracks.keys()) {
+        filesMap[videoId][trackName] = `${videoId}/${trackName}.parquet`
+      }
+    }
+    // Encode the manifest before opening the archive, so a manifest that
+    // cannot be written leaves no partial file behind.
+    const manifestJson = manifestToJson(this._buildManifest(filesMap, created))
+
     const output = fs.createWriteStream(this.path)
     const archive = archiver('zip', { zlib: { level: 9 } })
     const finished = new Promise((resolve, reject) => {
@@ -157,20 +196,13 @@ class MediaPackageWriter {
     })
     archive.pipe(output)
 
-    const filesMap = {}
     for (const [videoId, tracks] of this._data) {
-      filesMap[videoId] = {}
-      for (const [trackName, { rows, listValued }] of tracks) {
-        const track = this._tracks.get(trackName)
-        const entry = `${videoId}/${trackName}.parquet`
-        const buf = rowsToParquetBytes(rows, track, { listValued })
-        archive.append(Buffer.from(buf), { date: created, name: entry })
-        filesMap[videoId][trackName] = entry
+      for (const [trackName, rows] of tracks) {
+        const buf = rowsToParquetBytes(rows, this._tracks.get(trackName))
+        archive.append(Buffer.from(buf), { date: created, name: filesMap[videoId][trackName] })
       }
     }
-
-    const manifest = this._buildManifest(filesMap, created)
-    archive.append(JSON.stringify(manifest, null, 2), { date: created, name: 'manifest.json' })
+    archive.append(manifestJson, { date: created, name: 'manifest.json' })
 
     await archive.finalize()
     await finished

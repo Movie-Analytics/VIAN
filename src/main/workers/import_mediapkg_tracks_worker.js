@@ -4,7 +4,9 @@ import {
   applyTags,
   buildScalarTimeline,
   buildScreenshotsTimeline,
-  buildShotsTimeline
+  buildShotsTimeline,
+  readableTracks,
+  vianMetadata
 } from './mediapkg_import_helpers'
 
 // Builds timelines for a chosen subset of a .mediapkg's tracks, converted to
@@ -25,13 +27,16 @@ const importMediaPkgTracks = async (mediaPkgFile, fps, trackNames) => {
   const vocabularies = []
   const screenshotJobs = []
 
-  for (const [trackName, track] of Object.entries(video.tracks)) {
-    const displayName = track.vian?.name || trackName
+  for (const [trackName, track] of readableTracks(pkg.manifest, video.tracks)) {
+    const displayName = vianMetadata(track).name || trackName
     if (track.type === mava.MAVA_TYPES.ANNOTATION_LIST) {
       if (selected.has(track.parent)) listTracks.push(track)
     } else if (!selected.has(trackName)) {
       // Not a track the user chose to import — skip it.
-    } else if (track.type === mava.MAVA_TYPES.ANNOTATION && track.vian?.kind === 'screenshots') {
+    } else if (
+      track.type === mava.MAVA_TYPES.ANNOTATION &&
+      vianMetadata(track).kind === 'screenshots'
+    ) {
       const timeline = buildScreenshotsTimeline(displayName, track, fps)
       timelines.push(timeline)
       screenshotJobs.push({

@@ -14,7 +14,9 @@ import {
   applyTags,
   buildScalarTimeline,
   buildScreenshotsTimeline,
-  buildShotsTimeline
+  buildShotsTimeline,
+  readableTracks,
+  vianMetadata
 } from './mediapkg_import_helpers'
 
 const importMediaPkg = async (videoPath, mediaPkgPath, dataPath) => {
@@ -33,9 +35,9 @@ const importMediaPkg = async (videoPath, mediaPkgPath, dataPath) => {
   const vocabularies = []
   const screenshotJobs = []
 
-  for (const [trackName, track] of Object.entries(video.tracks)) {
-    const displayName = track.vian?.name || trackName
-    if (track.type === mava.MAVA_TYPES.ANNOTATION && track.vian?.kind === 'screenshots') {
+  for (const [trackName, track] of readableTracks(pkg.manifest, video.tracks)) {
+    const displayName = vianMetadata(track).name || trackName
+    if (track.type === mava.MAVA_TYPES.ANNOTATION && vianMetadata(track).kind === 'screenshots') {
       const timeline = buildScreenshotsTimeline(displayName, track, fps)
       timelines.push(timeline)
       screenshotJobs.push({

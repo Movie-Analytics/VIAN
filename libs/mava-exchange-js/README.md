@@ -14,31 +14,36 @@ Python library (`ObservationSeries`, `AnnotationSeries`,
 
 ## Scope
 
+Matches mava-exchange 0.3 (format version `0.2`).
+
 Implements:
 
 - `manifest.json` construction (JSON-LD context + track defs + video list),
-  matching the upstream spec fields.
-- Track types: `ObservationSeries`, `AnnotationSeries`, `AnnotationListSeries`.
+  matching the upstream writer, including `tool_data_model`.
+- Track types: `ObservationSeries`, `AnnotationSeries`,
+  `AnnotationListSeries`, `RegionSeries`.
 - Parquet encoding/decoding (via `apache-arrow` + `parquet-wasm`) and ZIP
   packaging/unpacking (via `archiver` / `yauzl`).
 - Reading a `.mediapkg` archive back into `{ manifest, videos }`, with each
   video's tracks resolved to row objects (`readMediaPackage`).
+- The checks the upstream writer and reader make: every track needs a
+  description, rows must have every declared column, and the manifest must not
+  contain NaN or infinity. Like upstream's `track_def()`, `trackDef(manifest,
+  name)` checks one track on request (known type, well-formed
+  `tool_data_model`); reading a package does not check them all up front.
 
-Not implemented (not needed by VIAN today): `RegionSeries`, RDF/JSON-LD
-export, validation.
+Not implemented (not needed by VIAN today): RDF/JSON-LD export, validation.
 
 Screenshots (a single marked frame) are written as `AnnotationSeries` rows
 spanning exactly that one frame's duration (`start_seconds` to
-`start_seconds + 1/fps`), rather than as a new track type — no upstream
-spec change needed.
+`start_seconds + 1/fps`), rather than as a new track type.
 
-## `vian` track metadata (VIAN-only extension)
+## `tool_data_model`
 
-Every track builder accepts an optional `vian` object, merged verbatim into
-that track's manifest entry under a `vian` key (e.g.
-`manifest.tracks.shots.vian`). It's opaque to this library and to the spec —
-plain extra JSON a conformant reader can ignore. VIAN uses it to round-trip
-information the spec has no field for: the track's original (non-slugified,
-cased) display name, and a `kind` marker (`"screenshots"`) so its own importer
-can tell a screenshot-marker `AnnotationSeries` apart from a regular one and
-regenerate the frames instead of importing it as a plain shots timeline.
+Every track builder accepts an optional `toolDataModel` object, written to
+the track's manifest entry as `tool_data_model`: one entry per tool, keyed by
+tool name, whose content that tool defines. VIAN writes its own entry under
+`vian`, holding the track's original (cased) display name and, for screenshot
+tracks, `kind: "screenshots"`, so its importer can regenerate the frames
+instead of importing the track as a plain shots timeline. The reader returns
+other tools' entries unchanged.

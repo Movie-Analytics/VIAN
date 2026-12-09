@@ -3,10 +3,11 @@ const {
   annotationListSeries,
   annotationSeries,
   dimensionSpec,
-  observationSeries
+  observationSeries,
+  regionSeries
 } = require('./tracks')
 const { MediaPackageWriter } = require('./writer')
-const { readManifest, readMediaPackage } = require('./reader')
+const { readManifest, readMediaPackage, trackDef } = require('./reader')
 
 module.exports = {
   MAVA_TYPES,
@@ -16,5 +17,7 @@ module.exports = {
   dimensionSpec,
   observationSeries,
   readManifest,
-  readMediaPackage
+  readMediaPackage,
+  regionSeries,
+  trackDef
 }

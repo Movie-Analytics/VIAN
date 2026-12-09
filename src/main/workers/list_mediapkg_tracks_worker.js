@@ -1,15 +1,20 @@
 const { workerData, parentPort } = require('worker_threads')
 const mava = require('mava-exchange-js')
+import { readableTracks, vianMetadata } from './mediapkg_import_helpers'
 
 // Tag tracks (ANNOTATION_LIST) aren't separately selectable — they're pulled
 // in automatically as vocabulary of their parent shots track, same as on export.
+// VIAN has no timeline for REGION tracks, so they aren't offered.
 const listMediaPkgTracks = async (mediaPkgFile) => {
   const manifest = await mava.readManifest(mediaPkgFile)
-  return Object.entries(manifest.tracks)
-    .filter(([, track]) => track.type !== mava.MAVA_TYPES.ANNOTATION_LIST)
+  return readableTracks(manifest, manifest.tracks)
+    .filter(
+      ([, track]) =>
+        track.type !== mava.MAVA_TYPES.ANNOTATION_LIST && track.type !== mava.MAVA_TYPES.REGION
+    )
     .map(([trackName, track]) => ({
-      kind: track.vian?.kind || null,
-      name: track.vian?.name || trackName,
+      kind: vianMetadata(track).kind || null,
+      name: vianMetadata(track).name || trackName,
       trackName
     }))
 }

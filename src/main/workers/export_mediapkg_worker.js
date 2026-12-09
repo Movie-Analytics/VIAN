@@ -15,7 +15,8 @@ import {
 
 // Row objects below are keyed by mava-exchange's spec column names
 // (start_seconds, end_seconds, annotations), not VIAN's own naming
-// convention — see libs/mava-exchange-js/README.md.
+// convention. VIAN's own track metadata goes in each track's
+// tool_data_model under the `vian` key — see libs/mava-exchange-js/README.md.
 /* eslint-disable camelcase */
 
 const addShotsTimeline = (writer, videoId, timeline, fps, vocabIndex, trackName) => {
@@ -31,7 +32,7 @@ const addShotsTimeline = (writer, videoId, timeline, fps, vocabIndex, trackName)
     mava.annotationSeries({
       description: `Shots timeline '${timeline.name}'`,
       name,
-      vian: { name: timeline.name }
+      toolDataModel: { vian: { name: timeline.name } }
     }),
     rows
   )
@@ -53,10 +54,9 @@ const addShotsTimeline = (writer, videoId, timeline, fps, vocabIndex, trackName)
       description: `Vocabulary tags for '${timeline.name}'`,
       name: `${name}_tags`,
       parent: name,
-      vian: { name: vocabNameById.get(timeline.vocabulary) || timeline.name }
+      toolDataModel: { vian: { name: vocabNameById.get(timeline.vocabulary) || timeline.name } }
     }),
-    tagRows,
-    { listValued: true }
+    tagRows
   )
 }
 
@@ -77,7 +77,7 @@ const addScalarTimeline = (writer, videoId, timeline, fps, trackName) => {
       dimensions: [mava.dimensionSpec('value', timeline.name)],
       name,
       samplingInterval: 1 / sampleFps,
-      vian: { name: timeline.name }
+      toolDataModel: { vian: { name: timeline.name } }
     }),
     rows
   )
@@ -96,7 +96,7 @@ const addScreenshotsTimeline = (writer, videoId, timeline, fps, trackName) => {
     mava.annotationSeries({
       description: `Screenshots timeline '${timeline.name}'`,
       name,
-      vian: { kind: 'screenshots', name: timeline.name }
+      toolDataModel: { vian: { kind: 'screenshots', name: timeline.name } }
     }),
     rows
   )
