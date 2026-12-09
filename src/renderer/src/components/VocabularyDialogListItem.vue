@@ -107,7 +107,13 @@
         @drop="dragDrop($event, tag.id)"
       ></VocabularyDialogTag>
 
-      <v-chip variant="outlined" prepend-icon="mdi-plus" class="ma-1" @click="addTag">
+      <v-chip
+        variant="outlined"
+        prepend-icon="mdi-plus"
+        class="ma-1"
+        @mousedown.prevent
+        @click="addTag"
+      >
         {{
           $t('components.vocabularyDialogList.add', {
             itemType: $t('components.vocabularyDialogList.types.tag')
@@ -200,6 +206,10 @@ export default {
 
   methods: {
     addTag() {
+      // Saving on blur here rather than on mousedown keeps the layout still
+      // until the click lands; otherwise the edited chip shrinks and moves
+      // this button away from the pointer before the click fires
+      document.activeElement?.blur()
       // A tag name that could not be saved is still being edited
       if (this.editTagId) return
       const itemType = this.$t('components.vocabularyDialogList.types.tag')
