@@ -230,8 +230,35 @@ export const saveStore = (name, store) => {
   fs.writeFileSync(storePath, JSON.stringify(store))
 }
 
-export const runShotBoundaryDetection = (channel, videoPath, projectId) => {
-  const worker = shotBoundaryWorker({ workerData: videoPath.replace('app://', '') })
+const probeVideo = (videoPath) =>
+  new Promise((resolve, reject) => {
+    const worker = videoInfoWorker({ workerData: videoPath })
+    worker.on('message', resolve)
+    worker.on('error', reject)
+  })
+
+// Shows an error and returns false if the video's codec can't be decoded
+const checkCodecSupported = (codecName) => {
+  if (!UNSUPPORTED_CODECS.includes(codecName?.toLowerCase())) return true
+  dialog.showMessageBoxSync({
+    buttons: ['OK'],
+    detail:
+      'This video is encoded with AV1, which VIAN does not support.\n\n' +
+      'To use this video, re-encode it as H.264 (for example with HandBrake or ffmpeg) and ' +
+      'open the re-encoded file instead.',
+    message: 'This video uses the AV1 codec.',
+    title: 'Unsupported video codec',
+    type: 'error'
+  })
+  return false
+}
+
+export const runShotBoundaryDetection = async (channel, videoPath, projectId) => {
+  const filePath = videoPath.replace('app://', '')
+  const video = await probeVideo(filePath)
+  if (!checkCodecSupported(video.codecName)) return
+
+  const worker = shotBoundaryWorker({ workerData: filePath })
   const job = jobManager.createWorkerJob(channel, 'shotboundary-detection', worker, projectId)
 
   worker.on('message', (data) => {
@@ -274,25 +301,6 @@ export const runScreenshotGeneration = (channel, videoPath, frame, videoId) => {
   })
 }
 
-// Returns true if the video can be used (supported codec, or the user chose to continue)
-const confirmCodecSupported = (codecName, continueLabel) => {
-  if (!UNSUPPORTED_CODECS.includes(codecName?.toLowerCase())) return true
-  const choice = dialog.showMessageBoxSync({
-    buttons: [continueLabel, 'Cancel'],
-    cancelId: 1,
-    defaultId: 1,
-    detail:
-      'This video is encoded with AV1, which VIAN does not support. Playback, screenshots and ' +
-      'shot detection may fail or show incorrect frames.\n\n' +
-      'To use this video, re-encode it as H.264 (for example with HandBrake or ffmpeg) and ' +
-      'open the re-encoded file instead.',
-    message: 'This video uses the AV1 codec.',
-    title: 'Unsupported video codec',
-    type: 'warning'
-  })
-  return choice === 0
-}
-
 export const getVideoInfo = (channel, videoPath, projectId) => {
   const worker = videoInfoWorker({ workerData: videoPath.replace('app://', '') })
   const job = jobManager.createWorkerJob(channel, 'video-info', worker, projectId)
@@ -323,7 +331,7 @@ export const getVideoInfo = (channel, videoPath, projectId) => {
         resolve(false)
         return
       }
-      if (!confirmCodecSupported(data.codecName, 'Open anyway')) {
+      if (!checkCodecSupported(data.codecName)) {
         resolve(false)
         return
       }
@@ -463,13 +471,6 @@ const reportImportFailure = (zipFile, error) => {
   }
 }
 
-const probeVideo = (videoPath) =>
-  new Promise((resolve, reject) => {
-    const worker = videoInfoWorker({ workerData: videoPath })
-    worker.on('message', resolve)
-    worker.on('error', reject)
-  })
-
 // Returns a description of how the video differs from the project's, or null if they match
 const describeVideoMismatch = (project, video) => {
   if (video.error) return 'The selected file could not be read as a video.'
@@ -487,7 +488,7 @@ const describeVideoMismatch = (project, video) => {
 const confirmVideoMatches = async (projectId, videoFile) => {
   const project = loadStore('main', projectId)
   const video = await probeVideo(videoFile)
-  if (!video.error && !confirmCodecSupported(video.codecName, 'Import anyway')) return false
+  if (!video.error && !checkCodecSupported(video.codecName)) return false
   const mismatch = describeVideoMismatch(project, video)
   if (!mismatch) return true
 
