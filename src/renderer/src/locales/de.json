@@ -247,6 +247,8 @@
     "vocabularyDialogList": {
       "add": "{itemType} hinzufügen",
       "new": "Neue(r) {itemType}",
+      "categoryNameTaken": "In diesem Vokabular gibt es bereits eine Kategorie mit diesem Namen.",
+      "tagNameTaken": "In dieser Kategorie gibt es bereits einen Tag mit diesem Namen.",
       "types": {
         "vocabulary": "Vokabular",
         "category": "Kategorie",

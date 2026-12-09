@@ -5,12 +5,14 @@
         ref="name"
         v-model="editValue"
         density="compact"
-        min-width="250"
+        min-width="150"
         class="tag-input"
+        :error="!!errorMessage"
         @click.stop=""
         @keydown.stop=""
         @keyup.stop=""
         @keyup.enter="$emit('save', editValue)"
+        @blur="$emit('save', editValue)"
       />
 
       <v-btn
@@ -22,6 +24,7 @@
         variant="text"
         size="x-small"
         :aria-label="$t('components.vocabularyDialogListItem.tooltips.cancel')"
+        @mousedown.prevent
         @click.stop="$emit('cancel')"
       />
 
@@ -34,6 +37,7 @@
         variant="text"
         size="x-small"
         :aria-label="$t('components.vocabularyDialogListItem.tooltips.save')"
+        @mousedown.prevent
         @click.stop="$emit('save', editValue)"
       />
     </template>
@@ -74,6 +78,11 @@ export default {
   name: 'VocabularyDialogTag',
 
   props: {
+    errorMessage: {
+      type: String,
+      default: ''
+    },
+
     isEditing: {
       type: Boolean
     },
@@ -97,6 +106,14 @@ export default {
   },
 
   watch: {
+    // Keep editing a name that could not be saved
+    async errorMessage(newVal) {
+      if (newVal) {
+        await this.$nextTick()
+        this.$refs.name.focus()
+      }
+    },
+
     async isEditing(newVal) {
       if (newVal) {
         await this.$nextTick()

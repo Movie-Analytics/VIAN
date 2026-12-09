@@ -7,6 +7,9 @@ import { useMainStore } from './main'
 import { useTempStore } from './temp'
 import { useUndoStore } from './undo'
 
+// Vocabulary names are compared ignoring case and surrounding whitespace
+const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase()
+
 export const useUndoableStore = defineStore('undoable', {
   state: () => ({
     id: null,
@@ -35,7 +38,19 @@ export const useUndoableStore = defineStore('undoable', {
             ...category.tags.map((tag) => [tag.id, tag])
           ])
         ])
-      )
+      ),
+    // True if another category in the same vocabulary, or another tag in the
+    // same category, already has this name
+    vocabularyNameTaken: (state) => (id, name) => {
+      const taken = (items) => items.some((i) => i.id !== id && sameName(i.name, name))
+      for (const vocab of state.vocabularies) {
+        if (vocab.categories.some((c) => c.id === id)) return taken(vocab.categories)
+        for (const category of vocab.categories) {
+          if (category.tags.some((t) => t.id === id)) return taken(category.tags)
+        }
+      }
+      return false
+    }
   },
   /* eslint-disable-next-line vue/sort-keys */
   actions: {
@@ -379,17 +394,22 @@ export const useUndoableStore = defineStore('undoable', {
           id: newId,
           name
         })
-      } else if ('categories' in this.vocabById.get(id)) {
-        this.vocabById.get(id).categories.push({
-          id: newId,
-          name,
-          tags: []
-        })
       } else {
-        this.vocabById.get(id).tags.push({
-          id: newId,
-          name
-        })
+        // Categories and tags get a unique name, e.g. "New Tag 2"
+        const parent = this.vocabById.get(id)
+        const siblings = 'categories' in parent ? parent.categories : parent.tags
+        const isTaken = (candidate) => siblings.some((s) => sameName(s.name, candidate))
+        let uniqueName = name
+        let n = 2
+        while (isTaken(uniqueName)) {
+          uniqueName = `${name} ${n}`
+          n += 1
+        }
+        if ('categories' in parent) {
+          parent.categories.push({ id: newId, name: uniqueName, tags: [] })
+        } else {
+          parent.tags.push({ id: newId, name: uniqueName })
+        }
       }
       return newId
     },

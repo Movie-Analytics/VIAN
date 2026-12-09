@@ -245,6 +245,8 @@
     "vocabularyDialogList": {
       "add": "Add {itemType}",
       "new": "New {itemType}",
+      "categoryNameTaken": "A category with this name already exists in this vocabulary.",
+      "tagNameTaken": "A tag with this name already exists in this category.",
       "types": {
         "vocabulary": "Vocabulary",
         "category": "Category",

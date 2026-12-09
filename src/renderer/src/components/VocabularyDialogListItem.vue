@@ -9,10 +9,13 @@
         ref="name"
         v-model="editValue"
         density="compact"
+        :error-messages="errorMessage"
+        :hide-details="!errorMessage"
         @click.stop=""
         @keydown.stop=""
         @keyup.stop=""
         @keyup.enter="$emit('save', editValue)"
+        @blur="$emit('save', editValue)"
       />
     </v-list-item-title>
 
@@ -31,6 +34,7 @@
           variant="text"
           size="small"
           :aria-label="$t('components.vocabularyDialogListItem.tooltips.cancel')"
+          @mousedown.prevent
           @click.stop="$emit('cancel')"
         />
 
@@ -43,6 +47,7 @@
           variant="text"
           size="small"
           :aria-label="$t('components.vocabularyDialogListItem.tooltips.save')"
+          @mousedown.prevent
           @click.stop="$emit('save', editValue)"
         />
       </div>
@@ -90,6 +95,7 @@
         :key="tag.id"
         :item="tag"
         :is-editing="tag.id === editTagId"
+        :error-message="tag.id === editTagId ? editError : ''"
         :draggable="tag.id !== editTagId"
         @edit="startEdit(tag.id)"
         @save="saveEdit"
@@ -108,6 +114,8 @@
           })
         }}
       </v-chip>
+
+      <div v-if="editError" class="px-1 text-caption text-error">{{ editError }}</div>
     </v-list>
   </v-list-item>
 
@@ -125,6 +133,11 @@ export default {
   components: { ConfirmDialog, VocabularyDialogTag },
 
   props: {
+    errorMessage: {
+      type: String,
+      default: ''
+    },
+
     isEditing: {
       type: Boolean
     },
@@ -148,6 +161,7 @@ export default {
   data() {
     return {
       editAfterCreation: false,
+      editError: '',
       editTagId: null,
       editValue: ''
     }
@@ -158,6 +172,14 @@ export default {
   },
 
   watch: {
+    // Keep editing a name that could not be saved
+    async errorMessage(newVal) {
+      if (newVal) {
+        await this.$nextTick()
+        this.$refs.name.focus()
+      }
+    },
+
     async isEditing(newVal) {
       if (newVal) {
         await this.$nextTick()
@@ -178,6 +200,8 @@ export default {
 
   methods: {
     addTag() {
+      // A tag name that could not be saved is still being edited
+      if (this.editTagId) return
       const itemType = this.$t('components.vocabularyDialogList.types.tag')
       this.editTagId = this.undoableStore.vocabularyAdd(
         this.item.id,
@@ -192,6 +216,7 @@ export default {
       }
       this.editTagId = null
       this.editAfterCreation = false
+      this.editError = ''
     },
 
     async confirmDeleteTag(id) {
@@ -232,14 +257,18 @@ export default {
     },
 
     saveEdit(newName) {
-      if (this.editTagId) {
-        this.undoableStore.vocabularyRename(this.editTagId, newName)
+      if (!this.editTagId) return
+      if (this.undoableStore.vocabularyNameTaken(this.editTagId, newName)) {
+        this.editError = this.$t('components.vocabularyDialogList.tagNameTaken')
+        return
       }
+      this.undoableStore.vocabularyRename(this.editTagId, newName)
       this.editAfterCreation = false
       this.cancelEdit()
     },
 
     startEdit(id) {
+      if (this.editTagId && this.editTagId !== id) return
       this.editTagId = id
     }
   }
@@ -247,9 +276,6 @@ export default {
 </script>
 
 <style scoped>
-.v-text-field :deep(.v-input__details) {
-  display: none;
-}
 .v-text-field :deep(.v-field__input) {
   padding: 0;
 }

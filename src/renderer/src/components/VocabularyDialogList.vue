@@ -40,6 +40,7 @@
             :key="item.id"
             :item="item"
             :is-editing="item.id === editCategoryId"
+            :error-message="item.id === editCategoryId ? categoryError : ''"
             :is-selected="item.id === selectedCategoryId"
             @edit="startEdit('category', item.id)"
             @save="saveEdit"
@@ -87,6 +88,7 @@ export default {
 
   data() {
     return {
+      categoryError: '',
       editAfterCreation: false,
       editCategoryId: null,
       editVocabularyId: null,
@@ -103,6 +105,8 @@ export default {
 
   methods: {
     addCategory() {
+      // A category name that could not be saved is still being edited
+      if (this.editCategoryId) return
       const itemType = this.$t('components.vocabularyDialogList.types.category')
       this.editCategoryId = this.undoableStore.vocabularyAdd(
         this.selectedVocabularyId,
@@ -129,6 +133,7 @@ export default {
       this.editVocabularyId = null
       this.editCategoryId = null
       this.editAfterCreation = false
+      this.categoryError = ''
     },
 
     async confirmDelete(itemType, id) {
@@ -166,6 +171,13 @@ export default {
     },
 
     saveEdit(newName) {
+      if (
+        this.editCategoryId &&
+        this.undoableStore.vocabularyNameTaken(this.editCategoryId, newName)
+      ) {
+        this.categoryError = this.$t('components.vocabularyDialogList.categoryNameTaken')
+        return
+      }
       if (this.editVocabularyId) {
         this.undoableStore.vocabularyRename(this.editVocabularyId, newName)
       } else if (this.editCategoryId) {
@@ -189,6 +201,7 @@ export default {
       if (itemType === 'vocabulary') {
         this.editVocabularyId = id
       } else if (itemType === 'category') {
+        if (this.editCategoryId && this.editCategoryId !== id) return
         this.editCategoryId = id
       }
     }
