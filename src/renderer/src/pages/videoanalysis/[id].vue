@@ -211,9 +211,15 @@
   </v-navigation-drawer>
 
   <v-main id="main-content" class="ma-3">
-    <LayoutTibava v-if="layout === 'tibava'"></LayoutTibava>
+    <!--
+      Render the layout only once the project's data is loaded, so it is
+      chosen from this project's video size and not the previous one's.
+    -->
+    <template v-if="mainStoreLoaded">
+      <LayoutTibava v-if="layout === 'tibava'"></LayoutTibava>
 
-    <LayoutDraggable v-else-if="layout === 'draggable'"></LayoutDraggable>
+      <LayoutDraggable v-else-if="layout === 'draggable'"></LayoutDraggable>
+    </template>
 
     <v-dialog v-model="leaveProjectDialog" persistent max-width="400">
       <v-card>
@@ -632,6 +638,7 @@ export default {
     lastImportedMediaPkgTracksJobId: null,
     layout: 'tibava',
     leaveProjectDialog: false,
+    mainStoreLoaded: false,
     screenshotExportTimelineIds: [],
     screenshotInterval: 10,
     screenshotPerShot: false,
@@ -804,7 +811,9 @@ export default {
   },
 
   created() {
-    this.mainStore.loadStore(this.$route.params.id)
+    this.mainStore.loadStore(this.$route.params.id).finally(() => {
+      this.mainStoreLoaded = true
+    })
     this.undoableStore.loadStore(this.$route.params.id)
 
     // Register shortcuts / menu bar actions

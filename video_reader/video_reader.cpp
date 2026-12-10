@@ -16,6 +16,7 @@ extern "C" {
 #include <libavformat/avformat.h>
 #include <libswscale/swscale.h>
 #include <libavutil/imgutils.h>
+#include <libavutil/display.h>
 #include <libavutil/mathematics.h>
 }
 
@@ -142,14 +143,31 @@ double VideoReader::getFrameRate() {
     return av_q2d(format_ctx->streams[video_stream_index]->r_frame_rate);
 }
 
+// Phones usually store portrait videos as landscape frames plus a display
+// matrix that tells players to rotate them by 90 or 270 degrees.
+bool VideoReader::isQuarterTurnRotated() const {
+    const AVCodecParameters* par = format_ctx->streams[video_stream_index]->codecpar;
+    const AVPacketSideData* side_data = av_packet_side_data_get(
+        par->coded_side_data, par->nb_coded_side_data, AV_PKT_DATA_DISPLAYMATRIX);
+    // A display matrix is 9 int32 values; ignore malformed side data.
+    if (!side_data || side_data->size < 9 * sizeof(int32_t)) return false;
+
+    const double rotation = av_display_rotation_get(reinterpret_cast<const int32_t*>(side_data->data));
+    if (std::isnan(rotation)) return false;
+    return static_cast<long>(std::lround(std::fabs(rotation))) % 180 == 90;
+}
+
+// Width and height are reported as displayed, i.e. after applying rotation.
 double VideoReader::getHeight() {
     if (video_stream_index == -1) return 0;
-    return format_ctx->streams[video_stream_index]->codecpar->height;
+    const AVCodecParameters* par = format_ctx->streams[video_stream_index]->codecpar;
+    return isQuarterTurnRotated() ? par->width : par->height;
 }
 
 double VideoReader::getWidth() {
     if (video_stream_index == -1) return 0;
-    return format_ctx->streams[video_stream_index]->codecpar->width;
+    const AVCodecParameters* par = format_ctx->streams[video_stream_index]->codecpar;
+    return isQuarterTurnRotated() ? par->height : par->width;
 }
 
 double VideoReader::getNumFrames() {
