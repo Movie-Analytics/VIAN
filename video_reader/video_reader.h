@@ -52,6 +52,7 @@ private:
     std::vector<uint8_t>& ReadNextFrame(std::vector<uint8_t>& out_frame_data);
     std::string describeStreams() const;
     bool fail(const std::string& step, int err = 0);
+    bool isQuarterTurnRotated() const;
     AVFrame* makeSquarePixelFrame(const AVFrame* src);
     int saveFrameAsJpeg(AVPixelFormat pix_fmt, AVFrame* pFrame, const std::string& path);
     int saveFrame(const std::string& directory, int frame);
