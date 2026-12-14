@@ -71,158 +71,165 @@
 
   <v-navigation-drawer
     v-model:rail="drawerRail"
-    data-tour="tools"
     permanent
     location="right"
     width="325"
     expand-on-hover
   >
     <v-list v-model:opened="drawerGroupsOpen" density="compact" nav>
-      <v-list-item
-        v-tooltip="{
-          text: $t('pages.video.drawer.tooltips.shotBoundaryDetection'),
-          location: 'left'
-        }"
-        prepend-icon="mdi-movie-open"
-        :title="$t('pages.video.drawer.shotBoundaryDetection')"
-        @click="shotBoundaryDialog = true"
-      ></v-list-item>
+      <div data-tour="tools">
+        <v-list-item
+          v-tooltip="{
+            text: $t('pages.video.drawer.tooltips.shotBoundaryDetection'),
+            location: 'left'
+          }"
+          prepend-icon="mdi-movie-open"
+          :title="$t('pages.video.drawer.shotBoundaryDetection')"
+          @click="shotBoundaryDialog = true"
+        ></v-list-item>
 
-      <v-list-item
-        v-tooltip="{ text: $t('pages.video.drawer.tooltips.loadSubtitles'), location: 'left' }"
-        :title="$t('pages.video.drawer.loadSubtitles')"
-        prepend-icon="mdi-microphone-message"
-        @click="loadSubtitles"
-      ></v-list-item>
+        <v-list-item
+          v-tooltip="{ text: $t('pages.video.drawer.tooltips.loadSubtitles'), location: 'left' }"
+          :title="$t('pages.video.drawer.loadSubtitles')"
+          prepend-icon="mdi-microphone-message"
+          @click="loadSubtitles"
+        ></v-list-item>
 
-      <v-list-item
-        v-tooltip="{
-          text: $t('pages.video.drawer.tooltips.generateScreenshots'),
-          location: 'left'
-        }"
-        prepend-icon="mdi-image-plus"
-        :title="$t('pages.video.drawer.generateScreenshots')"
-        @click="genScreenshotDialog = true"
-      ></v-list-item>
+        <v-list-item
+          v-tooltip="{
+            text: $t('pages.video.drawer.tooltips.generateScreenshots'),
+            location: 'left'
+          }"
+          prepend-icon="mdi-image-plus"
+          :title="$t('pages.video.drawer.generateScreenshots')"
+          @click="genScreenshotDialog = true"
+        ></v-list-item>
+      </div>
 
       <v-divider class="my-5"></v-divider>
 
-      <v-list-item
-        v-tooltip="{ text: $t('pages.video.drawer.tooltips.manageVocabulary'), location: 'left' }"
-        prepend-icon="mdi-playlist-edit"
-        :title="$t('pages.video.drawer.manageVocabulary')"
-        @click="manageVocabulary"
-      ></v-list-item>
+      <div data-tour="data">
+        <v-list-item
+          v-tooltip="{ text: $t('pages.video.drawer.tooltips.manageVocabulary'), location: 'left' }"
+          prepend-icon="mdi-playlist-edit"
+          :title="$t('pages.video.drawer.manageVocabulary')"
+          @click="manageVocabulary"
+        ></v-list-item>
 
-      <v-list-group>
-        <template #activator="{ props }">
+        <v-list-group>
+          <template #activator="{ props }">
+            <v-list-item
+              v-tooltip="{ text: $t('pages.video.drawer.tooltips.importData'), location: 'left' }"
+              v-bind="props"
+              prepend-icon="mdi-import"
+              :title="$t('pages.video.drawer.importData')"
+            />
+          </template>
+
           <v-list-item
-            v-tooltip="{ text: $t('pages.video.drawer.tooltips.importData'), location: 'left' }"
-            v-bind="props"
-            prepend-icon="mdi-import"
-            :title="$t('pages.video.drawer.importData')"
+            prepend-icon="mdi-alpha-e-box"
+            :title="$t('pages.video.drawer.importElan')"
+            @click="importAnnotations()"
           />
-        </template>
+
+          <v-list-item
+            prepend-icon="mdi-alpha-t-box"
+            :title="$t('pages.video.drawer.importTibavaWip')"
+            @click="importTibava"
+          />
+
+          <v-list-item
+            v-if="electron"
+            prepend-icon="mdi-package-variant-closed"
+            :title="$t('pages.video.drawer.importMediapkg')"
+            @click="importMediaPkgDialog = true"
+          />
+        </v-list-group>
 
         <v-list-item
-          prepend-icon="mdi-alpha-e-box"
-          :title="$t('pages.video.drawer.importElan')"
-          @click="importAnnotations()"
-        />
-
-        <v-list-item
-          prepend-icon="mdi-alpha-t-box"
-          :title="$t('pages.video.drawer.importTibavaWip')"
-          @click="importTibava"
-        />
-
-        <v-list-item
-          v-if="electron"
-          prepend-icon="mdi-package-variant-closed"
-          :title="$t('pages.video.drawer.importMediapkg')"
-          @click="importMediaPkgDialog = true"
-        />
-      </v-list-group>
-
-      <v-list-item
-        v-tooltip="{ text: $t('pages.video.drawer.tooltips.exportData'), location: 'left' }"
-        prepend-icon="mdi-export"
-        :title="$t('pages.video.drawer.exportData')"
-        @click="openExportDialog"
-      ></v-list-item>
+          v-tooltip="{ text: $t('pages.video.drawer.tooltips.exportData'), location: 'left' }"
+          prepend-icon="mdi-export"
+          :title="$t('pages.video.drawer.exportData')"
+          @click="openExportDialog"
+        ></v-list-item>
+      </div>
 
       <v-divider class="my-5"></v-divider>
 
-      <v-list-item
-        v-if="darkMode"
-        v-tooltip="{ text: $t('pages.video.drawer.tooltips.switchToLightMode'), location: 'left' }"
-        prepend-icon="mdi-weather-sunny"
-        :title="$t('pages.video.drawer.switchToLightMode')"
-        @click="switchLightMode"
-      ></v-list-item>
+      <div data-tour="interface">
+        <v-list-item
+          v-if="darkMode"
+          v-tooltip="{
+            text: $t('pages.video.drawer.tooltips.switchToLightMode'),
+            location: 'left'
+          }"
+          prepend-icon="mdi-weather-sunny"
+          :title="$t('pages.video.drawer.switchToLightMode')"
+          @click="switchLightMode"
+        ></v-list-item>
 
-      <v-list-item
-        v-else
-        v-tooltip="{ text: $t('pages.video.drawer.tooltips.switchToDarkMode'), location: 'left' }"
-        prepend-icon="mdi-weather-night"
-        :title="$t('pages.video.drawer.switchToDarkMode')"
-        @click="switchLightMode"
-      ></v-list-item>
+        <v-list-item
+          v-else
+          v-tooltip="{ text: $t('pages.video.drawer.tooltips.switchToDarkMode'), location: 'left' }"
+          prepend-icon="mdi-weather-night"
+          :title="$t('pages.video.drawer.switchToDarkMode')"
+          @click="switchLightMode"
+        ></v-list-item>
 
-      <v-list-item
-        v-if="isGerman"
-        v-tooltip="{ text: $t('pages.video.drawer.tooltips.switchToEnglish'), location: 'left' }"
-        prepend-icon="mdi-translate"
-        :title="$t('pages.video.drawer.switchToEnglish')"
-        @click="switchLanguage"
-      ></v-list-item>
+        <v-list-item
+          v-if="isGerman"
+          v-tooltip="{ text: $t('pages.video.drawer.tooltips.switchToEnglish'), location: 'left' }"
+          prepend-icon="mdi-translate"
+          :title="$t('pages.video.drawer.switchToEnglish')"
+          @click="switchLanguage"
+        ></v-list-item>
 
-      <v-list-group>
-        <template #activator="{ props }">
+        <v-list-group>
+          <template #activator="{ props }">
+            <v-list-item
+              v-tooltip="{ text: $t('pages.video.drawer.tooltips.layout'), location: 'left' }"
+              v-bind="props"
+              prepend-icon="mdi-arrow-expand-all"
+              :title="$t('pages.video.drawer.layout')"
+            ></v-list-item>
+          </template>
+
           <v-list-item
-            v-tooltip="{ text: $t('pages.video.drawer.tooltips.layout'), location: 'left' }"
-            v-bind="props"
-            prepend-icon="mdi-arrow-expand-all"
-            :title="$t('pages.video.drawer.layout')"
-          ></v-list-item>
-        </template>
+            prepend-icon="mdi-alpha-e-box"
+            :title="$t('pages.video.drawer.tabbedLayout')"
+            @click="layout = 'tibava'"
+          >
+          </v-list-item>
+
+          <v-list-item
+            prepend-icon="mdi-page-layout-sidebar-left"
+            :title="$t('pages.video.drawer.tabbedLayoutVideoColumn')"
+            @click="layout = 'tibava-video-column'"
+          >
+          </v-list-item>
+
+          <v-list-item
+            prepend-icon="mdi-move-resize"
+            :title="$t('pages.video.drawer.draggableLayout')"
+            @click="layout = 'draggable'"
+          >
+          </v-list-item>
+        </v-list-group>
 
         <v-list-item
-          prepend-icon="mdi-alpha-e-box"
-          :title="$t('pages.video.drawer.tabbedLayout')"
-          @click="layout = 'tibava'"
-        >
-        </v-list-item>
+          v-tooltip="{ text: $t('pages.video.drawer.tooltips.shortcuts'), location: 'left' }"
+          prepend-icon="mdi-keyboard"
+          :title="$t('pages.video.drawer.shortcuts')"
+          @click="shortcutsDialog = true"
+        ></v-list-item>
 
         <v-list-item
-          prepend-icon="mdi-page-layout-sidebar-left"
-          :title="$t('pages.video.drawer.tabbedLayoutVideoColumn')"
-          @click="layout = 'tibava-video-column'"
-        >
-        </v-list-item>
-
-        <v-list-item
-          prepend-icon="mdi-move-resize"
-          :title="$t('pages.video.drawer.draggableLayout')"
-          @click="layout = 'draggable'"
-        >
-        </v-list-item>
-      </v-list-group>
-
-      <v-list-item
-        v-tooltip="{ text: $t('pages.video.drawer.tooltips.shortcuts'), location: 'left' }"
-        prepend-icon="mdi-keyboard"
-        :title="$t('pages.video.drawer.shortcuts')"
-        @click="shortcutsDialog = true"
-      ></v-list-item>
-
-      <v-list-item
-        v-tooltip="{ text: $t('pages.video.drawer.tooltips.showTour'), location: 'left' }"
-        data-tour="restart-tour"
-        prepend-icon="mdi-map-marker-path"
-        :title="$t('pages.video.drawer.showTour')"
-        @click="showTour"
-      ></v-list-item>
+          v-tooltip="{ text: $t('pages.video.drawer.tooltips.showTour'), location: 'left' }"
+          prepend-icon="mdi-map-marker-path"
+          :title="$t('pages.video.drawer.showTour')"
+          @click="showTour"
+        ></v-list-item>
+      </div>
     </v-list>
   </v-navigation-drawer>
 

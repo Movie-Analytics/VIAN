@@ -83,6 +83,7 @@
             text: $t('components.timelines.tooltips.addSegment'),
             location: 'right'
           }"
+          data-tour="add-segment"
         >
           <v-btn
             density="compact"
@@ -101,6 +102,7 @@
             text: $t('components.timelines.tooltips.setInPoint'),
             location: 'right'
           }"
+          data-tour="in-point"
         >
           <v-btn
             density="compact"
@@ -119,6 +121,7 @@
             text: $t('components.timelines.tooltips.setOutPoint'),
             location: 'right'
           }"
+          data-tour="out-point"
         >
           <v-btn
             density="compact"
@@ -451,7 +454,11 @@
                   </template>
                 </v-list-group>
 
-                <v-list-item v-tooltip="$t('pages.video.timelines.addTrack')" @click="addTimeline">
+                <v-list-item
+                  v-tooltip="$t('pages.video.timelines.addTrack')"
+                  data-tour="add-track"
+                  @click="addTimeline"
+                >
                   <v-icon>mdi-playlist-plus</v-icon>
                 </v-list-item>
               </v-list>

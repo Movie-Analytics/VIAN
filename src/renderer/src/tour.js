@@ -8,8 +8,8 @@ const SEEN_KEY = 'onboardingTourSeen'
 
 export const hasSeenTour = () => localStorage.getItem(SEEN_KEY) === 'true'
 
-// Steps point at elements marked with data-tour="..." in the project page and
-// LayoutTibava; a step without element is shown in the middle of the screen.
+// Steps point at elements marked with data-tour="..."; a step without element
+// is shown in the middle of the screen.
 const buildSteps = (t) => [
   {
     popover: {
@@ -20,8 +20,8 @@ const buildSteps = (t) => [
   {
     element: '[data-tour="video"]',
     popover: {
-      description: t('tour.video.description'),
-      title: t('tour.video.title')
+      description: t('tour.player.description'),
+      title: t('tour.player.title')
     }
   },
   {
@@ -34,8 +34,40 @@ const buildSteps = (t) => [
   {
     element: '[data-tour="timelines"]',
     popover: {
-      description: t('tour.timelines.description'),
-      title: t('tour.timelines.title')
+      description: t('tour.timeline.description'),
+      title: t('tour.timeline.title')
+    }
+  },
+  {
+    element: '[data-tour="add-track"]',
+    popover: {
+      description: t('tour.addTrack.description'),
+      side: 'right',
+      title: t('tour.addTrack.title')
+    }
+  },
+  {
+    element: '[data-tour="add-segment"]',
+    popover: {
+      description: t('tour.addSegment.description'),
+      side: 'right',
+      title: t('tour.addSegment.title')
+    }
+  },
+  {
+    element: '[data-tour="in-point"]',
+    popover: {
+      description: t('tour.inPoint.description'),
+      side: 'right',
+      title: t('tour.inPoint.title')
+    }
+  },
+  {
+    element: '[data-tour="out-point"]',
+    popover: {
+      description: t('tour.outPoint.description'),
+      side: 'right',
+      title: t('tour.outPoint.title')
     }
   },
   {
@@ -47,11 +79,19 @@ const buildSteps = (t) => [
     }
   },
   {
-    element: '[data-tour="restart-tour"]',
+    element: '[data-tour="data"]',
     popover: {
-      description: t('tour.restart.description'),
+      description: t('tour.data.description'),
       side: 'left',
-      title: t('tour.restart.title')
+      title: t('tour.data.title')
+    }
+  },
+  {
+    element: '[data-tour="interface"]',
+    popover: {
+      description: t('tour.interface.description'),
+      side: 'left',
+      title: t('tour.interface.title')
     }
   }
 ]

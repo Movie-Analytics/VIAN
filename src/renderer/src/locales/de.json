@@ -432,27 +432,47 @@
     },
     "welcome": {
       "title": "Willkommen bei VIAN",
-      "description": "Ein kurzer Überblick über die wichtigsten Bereiche des Arbeitsbereichs. Du kannst die Tour jederzeit schließen."
+      "description": "Ein kurzer Rundgang durch den Arbeitsbereich: Player, Inspector, Timeline und Toolbar. Du kannst ihn jederzeit schließen."
     },
-    "video": {
-      "title": "Video",
-      "description": "Hier spielst du das Video ab und springst darin. Mit der Leertaste startest oder pausierst du die Wiedergabe."
+    "player": {
+      "title": "Player",
+      "description": "Spiele das Video ab, gehe Bild für Bild durch und erstelle Screenshots. Mit der Leertaste startest oder pausierst du die Wiedergabe."
     },
     "inspector": {
-      "title": "Segmentierung, Annotation und Info",
-      "description": "Durchsuche die Segmente einer Spur, bearbeite die Annotationen des ausgewählten Segments und sieh dir Details zur Videodatei an."
+      "title": "Inspector",
+      "description": "Segmentierung listet die Segmente der ausgewählten Spur, Annotation zeigt Notizen und Vokabular des ausgewählten Segments und Info beschreibt die Videodatei."
     },
-    "timelines": {
-      "title": "Zeitleisten",
-      "description": "Füge Spuren hinzu und erstelle Segmente an der Abspielposition. Mit I und O markierst du Anfang und Ende eines Segments."
+    "timeline": {
+      "title": "Timeline",
+      "description": "Jede Zeile ist eine Spur aus Segmenten. Die rote Linie markiert die Abspielposition im Video."
+    },
+    "addTrack": {
+      "title": "Neue Spur hinzufügen",
+      "description": "Lege für jeden Aspekt deiner Analyse eine Spur an, zum Beispiel für Einstellungen, Szenen, Dialoge oder Kamerabewegungen."
+    },
+    "addSegment": {
+      "title": "Neues Segment an der Abspielposition",
+      "description": "Fügt der ausgewählten Spur an der Abspielposition ein Segment hinzu. Seine Länge kannst du danach anpassen."
+    },
+    "inPoint": {
+      "title": "Anfang eines Segments markieren",
+      "description": "Drücke I oder diesen Button dort, wo ein Segment beginnen soll. Das offene Segment wird gelb angezeigt."
+    },
+    "outPoint": {
+      "title": "Ende eines Segments markieren",
+      "description": "Drücke O oder diesen Button dort, wo es enden soll. Mit einem Doppelklick auf ein Segment annotierst du es."
     },
     "tools": {
       "title": "Werkzeuge",
-      "description": "Fahre hier mit der Maus darüber für Schnitterkennung, Untertitel, Screenshots, Vokabulare, Import und Export sowie Einstellungen wie Dunkelmodus und Sprache."
+      "description": "Die Shotboundary-Erkennung erstellt Segmente automatisch, Untertitel laden importiert eine Untertiteldatei und Screenshots erzeugen erstellt Standbilder in einem festen Intervall."
     },
-    "restart": {
-      "title": "Tour erneut anzeigen",
-      "description": "Hier kannst du die Tour jederzeit erneut starten."
+    "data": {
+      "title": "Vokabular, Import und Export",
+      "description": "Verwalte Vokabulare für strukturierte Annotation, importiere Annotationen aus anderen Dateien und exportiere Annotationen, Screenshots oder das ganze Projekt."
+    },
+    "interface": {
+      "title": "Oberfläche und Hilfe",
+      "description": "Wechsle zwischen hellem und dunklem Modus, ändere Sprache oder Layout, sieh dir die Tastenkürzel an oder starte diese Tour erneut."
     }
   }
 }

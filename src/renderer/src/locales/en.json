@@ -430,27 +430,47 @@
     },
     "welcome": {
       "title": "Welcome to VIAN",
-      "description": "A quick look at the main parts of the workspace. You can close this tour at any time."
+      "description": "A quick tour of the workspace: player, inspector, timeline and toolbar. You can close it at any time."
     },
-    "video": {
-      "title": "Video",
-      "description": "Play and scrub through the video here. Press Space to play or pause."
+    "player": {
+      "title": "Player",
+      "description": "Play the video, step through it frame by frame and take screenshots. Press Space to play or pause."
     },
     "inspector": {
-      "title": "Segmentation, Annotation and Info",
-      "description": "Browse the segments of a track, edit the annotations of the selected segment and see details about the video file."
+      "title": "Inspector",
+      "description": "Segmentation lists the segments of the selected track, Annotation shows the notes and vocabulary of the selected segment, and Info describes the video file."
     },
-    "timelines": {
-      "title": "Timelines",
-      "description": "Add tracks and create segments at the playhead. Use I and O to mark the start and end of a segment."
+    "timeline": {
+      "title": "Timeline",
+      "description": "Each row is a track made of segments. The red line is the play head, the current position in the video."
+    },
+    "addTrack": {
+      "title": "Add new track",
+      "description": "Create one track for each aspect you analyse, for example shots, scenes, dialogue or camera movement."
+    },
+    "addSegment": {
+      "title": "Add new segment at play head",
+      "description": "Adds a segment at the play head to the selected track. You can adjust its length afterwards."
+    },
+    "inPoint": {
+      "title": "Mark the start of a segment",
+      "description": "Press I or this button where a segment should begin. The pending segment is shown in yellow."
+    },
+    "outPoint": {
+      "title": "Mark the end of a segment",
+      "description": "Press O or this button where it should end. Double-click a segment to annotate it."
     },
     "tools": {
       "title": "Tools",
-      "description": "Hover here for shot boundary detection, subtitles, screenshots, vocabularies, import and export, and settings like dark mode and language."
+      "description": "Shot boundary detection creates segments automatically, Load subtitles imports a subtitle file and Generate screenshots captures stills at a set interval."
     },
-    "restart": {
-      "title": "Show the tour again",
-      "description": "You can start this tour again from here whenever you need it."
+    "data": {
+      "title": "Vocabulary, import and export",
+      "description": "Manage vocabularies for structured annotation, import annotations from other files, and export annotations, screenshots or the whole project."
+    },
+    "interface": {
+      "title": "Interface and help",
+      "description": "Switch between light and dark mode, change the language or layout, look up keyboard shortcuts, or start this tour again."
     }
   }
 }
