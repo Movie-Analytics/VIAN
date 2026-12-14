@@ -108,6 +108,7 @@
         "switchToEnglish": "Zu Englisch wechseln",
         "layout": "Layout",
         "tabbedLayout": "Tab-Layout",
+        "tabbedLayoutVideoColumn": "Tab-Layout (Videospalte)",
         "draggableLayout": "Verschiebbares Layout",
         "shortcuts": "Tastenkürzel",
         "tooltips": {

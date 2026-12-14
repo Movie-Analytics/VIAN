@@ -194,6 +194,13 @@
         </v-list-item>
 
         <v-list-item
+          prepend-icon="mdi-page-layout-sidebar-left"
+          :title="$t('pages.video.drawer.tabbedLayoutVideoColumn')"
+          @click="layout = 'tibava-video-column'"
+        >
+        </v-list-item>
+
+        <v-list-item
           prepend-icon="mdi-move-resize"
           :title="$t('pages.video.drawer.draggableLayout')"
           @click="layout = 'draggable'"
@@ -216,7 +223,10 @@
       chosen from this project's video size and not the previous one's.
     -->
     <template v-if="mainStoreLoaded">
-      <LayoutTibava v-if="layout === 'tibava'"></LayoutTibava>
+      <LayoutTibava
+        v-if="layout === 'tibava' || layout === 'tibava-video-column'"
+        :video-column="layout === 'tibava-video-column'"
+      ></LayoutTibava>
 
       <LayoutDraggable v-else-if="layout === 'draggable'"></LayoutDraggable>
     </template>
@@ -732,6 +742,11 @@ export default {
       return this.undoStore.isUndoable('undoable')
     },
 
+    isVerticalVideo() {
+      const { width, height } = this.mainStore
+      return width !== null && height !== null && height > width
+    },
+
     noSelectionDisabledReason() {
       return this.exportSelectedTimelineIds.length === 0
         ? this.$t('pages.video.dialogs.export.tracks.disabledReasons.noSelection')
@@ -769,6 +784,18 @@ export default {
       if (newVal) {
         this.drawerGroupsOpen = []
       }
+    },
+
+    // Vertical videos get the video column by default; the user can still
+    // switch layouts from the drawer afterwards.
+    isVerticalVideo: {
+      handler(isVertical) {
+        if (this.layout !== 'draggable') {
+          this.layout = isVertical ? 'tibava-video-column' : 'tibava'
+        }
+      },
+
+      immediate: true
     },
 
     jobMenuVisible(newVal) {

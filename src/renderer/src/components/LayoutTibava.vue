@@ -1,10 +1,6 @@
 <template>
-  <!--
-    Vertical videos (height > width): video in a full-height column on the left,
-    inspector and timeline stacked to its right.
-  -->
   <SplitterContainer
-    v-if="isVerticalVideo"
+    v-if="videoColumn"
     class="toplevel-splitter"
     :inital-panel1-percent="35"
     storage-key="layout-tibava-vertical-top-level"
@@ -34,7 +30,6 @@
     </template>
   </SplitterContainer>
 
-  <!-- Horizontal videos: video and inspector on top, timeline below. -->
   <SplitterContainer
     v-else
     class="toplevel-splitter"
@@ -68,27 +63,18 @@
 </template>
 
 <script>
-import { mapStores } from 'pinia'
-
 import SplitterContainer from '@renderer/components/SplitterContainer.vue'
 import Timelines from '@renderer/components/Timelines.vue'
 import VideoInspector from '@renderer/components/VideoInspector.vue'
 import VideoPlayer from '@renderer/components/VideoPlayer.vue'
-import { useMainStore } from '@renderer/stores/main'
 
 export default {
   name: 'LayoutTibava',
   components: { SplitterContainer, Timelines, VideoInspector, VideoPlayer },
 
-  computed: {
-    ...mapStores(useMainStore),
-
-    // Width and height are null until the video info is loaded; until then
-    // the default (horizontal) arrangement is used.
-    isVerticalVideo() {
-      const { width, height } = this.mainStore
-      return width !== null && height !== null && height > width
-    }
+  props: {
+    // Show the video in a full-height column, with inspector and timeline beside it.
+    videoColumn: Boolean
   }
 }
 </script>
