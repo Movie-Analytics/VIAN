@@ -4,7 +4,7 @@ import { driver } from 'driver.js'
 import { i18n } from './i18n'
 
 // Set once the tour was finished or closed, so it is only shown automatically once.
-const SEEN_KEY = 'onboardingTourSeen'
+const SEEN_KEY = 'tourSeen'
 
 export const hasSeenTour = () => localStorage.getItem(SEEN_KEY) === 'true'
 
