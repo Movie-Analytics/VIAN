@@ -452,13 +452,9 @@
       "title": "Add new segment at play head",
       "description": "Adds a segment at the play head to the selected track. You can adjust its length afterwards."
     },
-    "inPoint": {
-      "title": "Mark the start of a segment",
-      "description": "Press I or this button where a segment should begin. The pending segment is shown in yellow."
-    },
-    "outPoint": {
-      "title": "Mark the end of a segment",
-      "description": "Press O or this button where it should end. Double-click a segment to annotate it."
+    "inOutPoints": {
+      "title": "Mark the start and end of a segment",
+      "description": "Press I or the upper button where a segment should begin, then O or the lower button where it should end. The pending segment is shown in yellow. Double-click a segment to annotate it."
     },
     "tools": {
       "title": "Tools",

@@ -55,19 +55,11 @@ const buildSteps = (t) => [
     }
   },
   {
-    element: '[data-tour="in-point"]',
+    element: '[data-tour="in-out-points"]',
     popover: {
-      description: t('tour.inPoint.description'),
+      description: t('tour.inOutPoints.description'),
       side: 'right',
-      title: t('tour.inPoint.title')
-    }
-  },
-  {
-    element: '[data-tour="out-point"]',
-    popover: {
-      description: t('tour.outPoint.description'),
-      side: 'right',
-      title: t('tour.outPoint.title')
+      title: t('tour.inOutPoints.title')
     }
   },
   {

@@ -97,43 +97,43 @@
           </v-btn>
         </span>
 
-        <span
-          v-tooltip="{
-            text: $t('components.timelines.tooltips.setInPoint'),
-            location: 'right'
-          }"
-          data-tour="in-point"
-        >
-          <v-btn
-            density="compact"
-            variant="text"
-            :disabled="!inPointSettable"
-            icon
-            :aria-label="$t('components.timelines.tooltips.setInPoint')"
-            @click="$refs.timelineCanvas.setInPoint()"
+        <div class="align-center d-flex flex-column" data-tour="in-out-points">
+          <span
+            v-tooltip="{
+              text: $t('components.timelines.tooltips.setInPoint'),
+              location: 'right'
+            }"
           >
-            <v-icon>mdi-logout</v-icon>
-          </v-btn>
-        </span>
+            <v-btn
+              density="compact"
+              variant="text"
+              :disabled="!inPointSettable"
+              icon
+              :aria-label="$t('components.timelines.tooltips.setInPoint')"
+              @click="$refs.timelineCanvas.setInPoint()"
+            >
+              <v-icon>mdi-logout</v-icon>
+            </v-btn>
+          </span>
 
-        <span
-          v-tooltip="{
-            text: $t('components.timelines.tooltips.setOutPoint'),
-            location: 'right'
-          }"
-          data-tour="out-point"
-        >
-          <v-btn
-            density="compact"
-            variant="text"
-            :disabled="!outPointSettable"
-            icon
-            :aria-label="$t('components.timelines.tooltips.setOutPoint')"
-            @click="$refs.timelineCanvas.setOutPoint()"
+          <span
+            v-tooltip="{
+              text: $t('components.timelines.tooltips.setOutPoint'),
+              location: 'right'
+            }"
           >
-            <v-icon>mdi-login</v-icon>
-          </v-btn>
-        </span>
+            <v-btn
+              density="compact"
+              variant="text"
+              :disabled="!outPointSettable"
+              icon
+              :aria-label="$t('components.timelines.tooltips.setOutPoint')"
+              @click="$refs.timelineCanvas.setOutPoint()"
+            >
+              <v-icon>mdi-login</v-icon>
+            </v-btn>
+          </span>
+        </div>
 
         <span
           v-tooltip="{

@@ -454,13 +454,9 @@
       "title": "Neues Segment an der Abspielposition",
       "description": "Fügt der ausgewählten Spur an der Abspielposition ein Segment hinzu. Seine Länge kannst du danach anpassen."
     },
-    "inPoint": {
-      "title": "Anfang eines Segments markieren",
-      "description": "Drücke I oder diesen Button dort, wo ein Segment beginnen soll. Das offene Segment wird gelb angezeigt."
-    },
-    "outPoint": {
-      "title": "Ende eines Segments markieren",
-      "description": "Drücke O oder diesen Button dort, wo es enden soll. Mit einem Doppelklick auf ein Segment annotierst du es."
+    "inOutPoints": {
+      "title": "Anfang und Ende eines Segments markieren",
+      "description": "Drücke I oder den oberen Button dort, wo ein Segment beginnen soll, und O oder den unteren Button dort, wo es enden soll. Das offene Segment wird gelb angezeigt. Mit einem Doppelklick auf ein Segment annotierst du es."
     },
     "tools": {
       "title": "Werkzeuge",
