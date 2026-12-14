@@ -202,6 +202,11 @@
         "shortcuts": {
           "title": "Shortcuts"
         },
+        "projectLoadFailed": {
+          "title": "Project could not be loaded",
+          "description": "This project's data could not be read. Its files may have been moved, deleted or damaged.",
+          "backToProjects": "Back to projects"
+        },
         "leaveProject": {
           "title": "Leave Project",
           "description": "There are still jobs running for this project. Leaving now will cancel them.",

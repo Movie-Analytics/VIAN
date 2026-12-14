@@ -204,6 +204,11 @@
         "shortcuts": {
           "title": "Tastenkürzel"
         },
+        "projectLoadFailed": {
+          "title": "Projekt konnte nicht geladen werden",
+          "description": "Die Daten dieses Projekts konnten nicht gelesen werden. Die Dateien wurden möglicherweise verschoben, gelöscht oder beschädigt.",
+          "backToProjects": "Zurück zu den Projekten"
+        },
         "leaveProject": {
           "title": "Projekt verlassen",
           "description": "Für dieses Projekt laufen noch Jobs. Wenn du jetzt gehst, werden sie abgebrochen.",

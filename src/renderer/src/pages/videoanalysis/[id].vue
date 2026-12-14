@@ -218,10 +218,6 @@
   </v-navigation-drawer>
 
   <v-main id="main-content" class="ma-3">
-    <!--
-      Render the layout only once the project's data is loaded, so it is
-      chosen from this project's video size and not the previous one's.
-    -->
     <template v-if="mainStoreLoaded">
       <LayoutTibava
         v-if="layout === 'tibava' || layout === 'tibava-video-column'"
@@ -230,6 +226,26 @@
 
       <LayoutDraggable v-else-if="layout === 'draggable'"></LayoutDraggable>
     </template>
+
+    <div v-else-if="!projectLoadFailed" class="align-center d-flex fill-height justify-center">
+      <v-progress-circular indeterminate></v-progress-circular>
+    </div>
+
+    <v-dialog :model-value="projectLoadFailed" persistent max-width="400">
+      <v-card>
+        <v-card-title>{{ $t('pages.video.dialogs.projectLoadFailed.title') }}</v-card-title>
+
+        <v-card-text>
+          {{ $t('pages.video.dialogs.projectLoadFailed.description') }}
+        </v-card-text>
+
+        <v-card-actions>
+          <v-btn color="primary" @click="leaveProject">
+            {{ $t('pages.video.dialogs.projectLoadFailed.backToProjects') }}
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
 
     <v-dialog v-model="leaveProjectDialog" persistent max-width="400">
       <v-card>
@@ -649,6 +665,7 @@ export default {
     layout: 'tibava',
     leaveProjectDialog: false,
     mainStoreLoaded: false,
+    projectLoadFailed: false,
     screenshotExportTimelineIds: [],
     screenshotInterval: 10,
     screenshotPerShot: false,
@@ -838,9 +855,7 @@ export default {
   },
 
   created() {
-    this.mainStore.loadStore(this.$route.params.id).finally(() => {
-      this.mainStoreLoaded = true
-    })
+    this.loadProject()
     this.undoableStore.loadStore(this.$route.params.id)
 
     // Register shortcuts / menu bar actions
@@ -1017,6 +1032,25 @@ export default {
         this.importMediaPkgTracks = tracks
         this.importMediaPkgSelectedTracks = tracks.map((t) => t.trackName)
       })
+    },
+
+    async loadProject() {
+      const projectId = this.$route.params.id
+      try {
+        await this.mainStore.loadStore(projectId)
+      } catch (error) {
+        api.logError(`Loading project ${projectId} failed: ${error}`)
+      }
+
+      // The layout is only rendered once the store holds this project's data.
+      // A missing or unreadable project file leaves the previous project's data
+      // (or none) in the store, so the ids differ and an error is shown instead.
+      if (this.mainStore.id === projectId) {
+        this.mainStoreLoaded = true
+      } else {
+        api.logError(`Project ${projectId} could not be loaded`)
+        this.projectLoadFailed = true
+      }
     },
 
     loadSubtitles() {
