@@ -71,6 +71,7 @@
 
   <v-navigation-drawer
     v-model:rail="drawerRail"
+    data-tour="tools"
     permanent
     location="right"
     width="325"
@@ -213,6 +214,14 @@
         prepend-icon="mdi-keyboard"
         :title="$t('pages.video.drawer.shortcuts')"
         @click="shortcutsDialog = true"
+      ></v-list-item>
+
+      <v-list-item
+        v-tooltip="{ text: $t('pages.video.drawer.tooltips.showTour'), location: 'left' }"
+        data-tour="restart-tour"
+        prepend-icon="mdi-map-marker-path"
+        :title="$t('pages.video.drawer.showTour')"
+        @click="showTour"
       ></v-list-item>
     </v-list>
   </v-navigation-drawer>
@@ -631,6 +640,7 @@
 <script>
 import { mapStores } from 'pinia'
 
+import { hasSeenTour, startTour } from '@renderer/tour'
 import LayoutDraggable from '@renderer/components/LayoutDraggable.vue'
 import LayoutTibava from '@renderer/components/LayoutTibava.vue'
 import ShortcutsList from '@renderer/components/ShortcutsList.vue'
@@ -1047,6 +1057,9 @@ export default {
       // (or none) in the store, so the ids differ and an error is shown instead.
       if (this.mainStore.id === projectId) {
         this.mainStoreLoaded = true
+        if (!hasSeenTour()) {
+          this.showTour()
+        }
       } else {
         api.logError(`Project ${projectId} could not be loaded`)
         this.projectLoadFailed = true
@@ -1079,6 +1092,16 @@ export default {
     shotBoundaryDetectionClicked() {
       this.shotBoundaryDialog = false
       this.undoableStore.runShotBoundaryDetection()
+    },
+
+    async showTour() {
+      // The tour points at elements of the tabbed layouts, which the draggable
+      // layout does not have.
+      if (this.layout === 'draggable') {
+        this.layout = 'tibava'
+      }
+      await this.$nextTick()
+      startTour()
     },
 
     statusToColor(status) {

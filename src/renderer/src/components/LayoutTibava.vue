@@ -6,7 +6,7 @@
     storage-key="layout-tibava-vertical-top-level"
   >
     <template #panel1>
-      <v-card class="h-100 w-100">
+      <v-card class="h-100 w-100" data-tour="video">
         <VideoPlayer></VideoPlayer>
       </v-card>
     </template>
@@ -14,12 +14,12 @@
     <template #panel2>
       <SplitterContainer layout="vertical" storage-key="layout-tibava-vertical-side">
         <template #panel1>
-          <VideoInspector></VideoInspector>
+          <VideoInspector data-tour="inspector"></VideoInspector>
         </template>
 
         <template #panel2>
           <div class="d-flex flex-1-1 flex-column height-min-0">
-            <v-card class="d-flex flex-1-1 flex-column height-min-0">
+            <v-card class="d-flex flex-1-1 flex-column height-min-0" data-tour="timelines">
               <v-card-text class="d-flex flex-1-1 flex-column height-min-0">
                 <Timelines></Timelines>
               </v-card-text>
@@ -39,20 +39,20 @@
     <template #panel1>
       <SplitterContainer :horizontal-breakpoint="700" storage-key="layout-tibava-video-info">
         <template #panel1>
-          <v-card class="h-100 w-100">
+          <v-card class="h-100 w-100" data-tour="video">
             <VideoPlayer></VideoPlayer>
           </v-card>
         </template>
 
         <template #panel2>
-          <VideoInspector></VideoInspector>
+          <VideoInspector data-tour="inspector"></VideoInspector>
         </template>
       </SplitterContainer>
     </template>
 
     <template #panel2>
       <div class="d-flex flex-1-1 flex-column height-min-0">
-        <v-card class="d-flex flex-1-1 flex-column height-min-0">
+        <v-card class="d-flex flex-1-1 flex-column height-min-0" data-tour="timelines">
           <v-card-text class="d-flex flex-1-1 flex-column height-min-0">
             <Timelines></Timelines>
           </v-card-text>

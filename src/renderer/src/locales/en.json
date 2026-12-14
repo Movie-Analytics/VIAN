@@ -109,6 +109,7 @@
         "tabbedLayoutVideoColumn": "Tabbed Layout (Video Column)",
         "draggableLayout": "Draggable Layout",
         "shortcuts": "Shortcuts",
+        "showTour": "Show Tour",
         "tooltips": {
           "shotBoundaryDetection": "Automatically detect shot boundaries in the video",
           "loadSubtitles": "Import a subtitle file and add it as a track",
@@ -121,7 +122,8 @@
           "switchToGerman": "Switch the interface to German",
           "switchToEnglish": "Switch the interface to English",
           "layout": "Change the panel layout of the workspace",
-          "shortcuts": "Show the list of keyboard shortcuts"
+          "shortcuts": "Show the list of keyboard shortcuts",
+          "showTour": "Walk through the main parts of the workspace again"
         }
       },
 
@@ -416,6 +418,39 @@
         "closeOverlay": "Close annotation overlay",
         "commitAnnotation": "Commit annotation text / save edited vocabulary field"
       }
+    }
+  },
+
+  "tour": {
+    "progress": "{current} of {total}",
+    "buttons": {
+      "back": "Back",
+      "next": "Next",
+      "done": "Done"
+    },
+    "welcome": {
+      "title": "Welcome to VIAN",
+      "description": "A quick look at the main parts of the workspace. You can close this tour at any time."
+    },
+    "video": {
+      "title": "Video",
+      "description": "Play and scrub through the video here. Press Space to play or pause."
+    },
+    "inspector": {
+      "title": "Segmentation, Annotation and Info",
+      "description": "Browse the segments of a track, edit the annotations of the selected segment and see details about the video file."
+    },
+    "timelines": {
+      "title": "Timelines",
+      "description": "Add tracks and create segments at the playhead. Use I and O to mark the start and end of a segment."
+    },
+    "tools": {
+      "title": "Tools",
+      "description": "Hover here for shot boundary detection, subtitles, screenshots, vocabularies, import and export, and settings like dark mode and language."
+    },
+    "restart": {
+      "title": "Show the tour again",
+      "description": "You can start this tour again from here whenever you need it."
     }
   }
 }
