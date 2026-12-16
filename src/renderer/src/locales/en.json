@@ -106,6 +106,7 @@
         "switchToEnglish": "Switch to English",
         "layout": "Layout",
         "tabbedLayout": "Tabbed Layout",
+        "tabbedLayoutVideoColumn": "Tabbed Layout (Video Column)",
         "draggableLayout": "Draggable Layout",
         "shortcuts": "Shortcuts",
         "tooltips": {
@@ -200,6 +201,11 @@
         },
         "shortcuts": {
           "title": "Shortcuts"
+        },
+        "projectLoadFailed": {
+          "title": "Project could not be loaded",
+          "description": "This project's data could not be read. Its files may have been moved, deleted or damaged.",
+          "backToProjects": "Back to projects"
         },
         "leaveProject": {
           "title": "Leave Project",

@@ -194,6 +194,13 @@
         </v-list-item>
 
         <v-list-item
+          prepend-icon="mdi-page-layout-sidebar-left"
+          :title="$t('pages.video.drawer.tabbedLayoutVideoColumn')"
+          @click="layout = 'tibava-video-column'"
+        >
+        </v-list-item>
+
+        <v-list-item
           prepend-icon="mdi-move-resize"
           :title="$t('pages.video.drawer.draggableLayout')"
           @click="layout = 'draggable'"
@@ -211,9 +218,34 @@
   </v-navigation-drawer>
 
   <v-main id="main-content" class="ma-3">
-    <LayoutTibava v-if="layout === 'tibava'"></LayoutTibava>
+    <template v-if="mainStoreLoaded">
+      <LayoutTibava
+        v-if="layout === 'tibava' || layout === 'tibava-video-column'"
+        :video-column="layout === 'tibava-video-column'"
+      ></LayoutTibava>
 
-    <LayoutDraggable v-else-if="layout === 'draggable'"></LayoutDraggable>
+      <LayoutDraggable v-else-if="layout === 'draggable'"></LayoutDraggable>
+    </template>
+
+    <div v-else-if="!projectLoadFailed" class="align-center d-flex fill-height justify-center">
+      <v-progress-circular indeterminate></v-progress-circular>
+    </div>
+
+    <v-dialog :model-value="projectLoadFailed" persistent max-width="400">
+      <v-card>
+        <v-card-title>{{ $t('pages.video.dialogs.projectLoadFailed.title') }}</v-card-title>
+
+        <v-card-text>
+          {{ $t('pages.video.dialogs.projectLoadFailed.description') }}
+        </v-card-text>
+
+        <v-card-actions>
+          <v-btn color="primary" @click="leaveProject">
+            {{ $t('pages.video.dialogs.projectLoadFailed.backToProjects') }}
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
 
     <v-dialog v-model="leaveProjectDialog" persistent max-width="400">
       <v-card>
@@ -632,6 +664,8 @@ export default {
     lastImportedMediaPkgTracksJobId: null,
     layout: 'tibava',
     leaveProjectDialog: false,
+    mainStoreLoaded: false,
+    projectLoadFailed: false,
     screenshotExportTimelineIds: [],
     screenshotInterval: 10,
     screenshotPerShot: false,
@@ -725,6 +759,11 @@ export default {
       return this.undoStore.isUndoable('undoable')
     },
 
+    isVerticalVideo() {
+      const { width, height } = this.mainStore
+      return width !== null && height !== null && height > width
+    },
+
     noSelectionDisabledReason() {
       return this.exportSelectedTimelineIds.length === 0
         ? this.$t('pages.video.dialogs.export.tracks.disabledReasons.noSelection')
@@ -762,6 +801,18 @@ export default {
       if (newVal) {
         this.drawerGroupsOpen = []
       }
+    },
+
+    // Vertical videos get the video column by default; the user can still
+    // switch layouts from the drawer afterwards.
+    isVerticalVideo: {
+      handler(isVertical) {
+        if (this.layout !== 'draggable') {
+          this.layout = isVertical ? 'tibava-video-column' : 'tibava'
+        }
+      },
+
+      immediate: true
     },
 
     jobMenuVisible(newVal) {
@@ -804,7 +855,7 @@ export default {
   },
 
   created() {
-    this.mainStore.loadStore(this.$route.params.id)
+    this.loadProject()
     this.undoableStore.loadStore(this.$route.params.id)
 
     // Register shortcuts / menu bar actions
@@ -981,6 +1032,25 @@ export default {
         this.importMediaPkgTracks = tracks
         this.importMediaPkgSelectedTracks = tracks.map((t) => t.trackName)
       })
+    },
+
+    async loadProject() {
+      const projectId = this.$route.params.id
+      try {
+        await this.mainStore.loadStore(projectId)
+      } catch (error) {
+        api.logError(`Loading project ${projectId} failed: ${error}`)
+      }
+
+      // The layout is only rendered once the store holds this project's data.
+      // A missing or unreadable project file leaves the previous project's data
+      // (or none) in the store, so the ids differ and an error is shown instead.
+      if (this.mainStore.id === projectId) {
+        this.mainStoreLoaded = true
+      } else {
+        api.logError(`Project ${projectId} could not be loaded`)
+        this.projectLoadFailed = true
+      }
     },
 
     loadSubtitles() {
