@@ -111,6 +111,7 @@
         "tabbedLayoutVideoColumn": "Tab-Layout (Videospalte)",
         "draggableLayout": "Verschiebbares Layout",
         "shortcuts": "Tastenkürzel",
+        "showTour": "Tour anzeigen",
         "tooltips": {
           "shotBoundaryDetection": "Shotgrenzen im Video automatisch erkennen",
           "loadSubtitles": "Untertiteldatei importieren und als Spur hinzufügen",
@@ -123,7 +124,8 @@
           "switchToGerman": "Benutzeroberfläche auf Deutsch umstellen",
           "switchToEnglish": "Benutzeroberfläche auf Englisch umstellen",
           "layout": "Panel-Layout des Arbeitsbereichs ändern",
-          "shortcuts": "Liste der Tastenkürzel anzeigen"
+          "shortcuts": "Liste der Tastenkürzel anzeigen",
+          "showTour": "Die wichtigsten Bereiche des Arbeitsbereichs erneut zeigen"
         }
       },
 
@@ -418,6 +420,55 @@
         "closeOverlay": "Annotationsüberlagerung schließen",
         "commitAnnotation": "Annotationstext bestätigen / bearbeitetes Vokabelfeld speichern"
       }
+    }
+  },
+
+  "tour": {
+    "progress": "{current} von {total}",
+    "buttons": {
+      "back": "Zurück",
+      "next": "Weiter",
+      "done": "Fertig"
+    },
+    "welcome": {
+      "title": "Willkommen bei VIAN",
+      "description": "Ein kurzer Rundgang durch den Arbeitsbereich: Player, Inspector, Timeline und Toolbar. Du kannst ihn jederzeit schließen."
+    },
+    "player": {
+      "title": "Player",
+      "description": "Spiele das Video ab, gehe Bild für Bild durch und erstelle Screenshots. Mit der Leertaste startest oder pausierst du die Wiedergabe."
+    },
+    "inspector": {
+      "title": "Inspector",
+      "description": "Segmentierung listet die Segmente der ausgewählten Spur, Annotation zeigt Notizen und Vokabular des ausgewählten Segments und Info beschreibt die Videodatei."
+    },
+    "timeline": {
+      "title": "Timeline",
+      "description": "Jede Zeile ist eine Spur aus Segmenten. Die rote Linie markiert die Abspielposition im Video."
+    },
+    "addTrack": {
+      "title": "Neue Spur hinzufügen",
+      "description": "Lege für jeden Aspekt deiner Analyse eine Spur an, zum Beispiel für Einstellungen, Szenen, Dialoge oder Kamerabewegungen."
+    },
+    "addSegment": {
+      "title": "Neues Segment an der Abspielposition",
+      "description": "Fügt der ausgewählten Spur an der Abspielposition ein Segment hinzu. Seine Länge kannst du danach anpassen."
+    },
+    "inOutPoints": {
+      "title": "Anfang und Ende eines Segments markieren",
+      "description": "Drücke I oder den oberen Button dort, wo ein Segment beginnen soll, und O oder den unteren Button dort, wo es enden soll. Das offene Segment wird gelb angezeigt. Mit einem Doppelklick auf ein Segment annotierst du es."
+    },
+    "tools": {
+      "title": "Werkzeuge",
+      "description": "Die Shotboundary-Erkennung erstellt Segmente automatisch, Untertitel laden importiert eine Untertiteldatei und Screenshots erzeugen erstellt Standbilder in einem festen Intervall."
+    },
+    "data": {
+      "title": "Vokabular, Import und Export",
+      "description": "Verwalte Vokabulare für strukturierte Annotation, importiere Annotationen aus anderen Dateien und exportiere Annotationen, Screenshots oder das ganze Projekt."
+    },
+    "interface": {
+      "title": "Oberfläche und Hilfe",
+      "description": "Wechsle zwischen hellem und dunklem Modus, ändere Sprache oder Layout, sieh dir die Tastenkürzel an oder starte diese Tour erneut."
     }
   }
 }

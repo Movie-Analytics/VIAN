@@ -9,3 +9,25 @@
 .full-width-snackbar-content .v-snackbar__content {
   width: 100%;
 }
+
+/* Onboarding tour (driver.js): follow the current Vuetify theme, incl. dark mode. */
+.vian-tour.driver-popover {
+  background-color: rgb(var(--v-theme-surface));
+  color: rgb(var(--v-theme-on-surface));
+  font-family: inherit;
+}
+
+.vian-tour .driver-popover-arrow {
+  border-color: rgb(var(--v-theme-surface));
+}
+
+.vian-tour .driver-popover-progress-text {
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+
+.vian-tour .driver-popover-footer-btn {
+  background-color: rgb(var(--v-theme-primary));
+  border-color: rgb(var(--v-theme-primary));
+  color: rgb(var(--v-theme-on-primary));
+  text-shadow: none;
+}

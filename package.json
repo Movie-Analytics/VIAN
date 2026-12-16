@@ -28,6 +28,7 @@
     "archiver": "^7.0.1",
     "cheerio": "^1.0.0",
     "d3": "^7.9.0",
+    "driver.js": "^1.14.0",
     "mava-exchange-js": "file:libs/mava-exchange-js",
     "node-addon-api": "^8.2.2",
     "parquet-wasm": "^0.7.2",
