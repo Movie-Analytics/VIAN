@@ -237,15 +237,35 @@ const probeVideo = (videoPath) =>
     worker.on('error', reject)
   })
 
+// Opening a project should not wait long on a slow or disconnected drive
+const VIDEO_SIZE_TIMEOUT_MS = 5000
+
+// Resolves with the video info, or null if it can't be read in time
+const readVideoInfo = (videoPath) =>
+  new Promise((resolve) => {
+    const worker = videoInfoWorker({ workerData: videoPath })
+    const timer = setTimeout(() => {
+      worker.terminate()
+      resolve(null)
+    }, VIDEO_SIZE_TIMEOUT_MS)
+    const finish = (result) => {
+      clearTimeout(timer)
+      resolve(result)
+    }
+    worker.on('message', finish)
+    worker.on('error', () => finish(null))
+    worker.on('exit', () => finish(null))
+  })
+
 // A project stores its video's size when it is created or imported. That size
 // can be wrong: older versions ignored rotation, and imported projects carry the
 // size from the machine they were exported on. Re-read it from the video file.
 const withCurrentVideoSize = async (store) => {
   const videoPath = store?.video?.replace('app://', '')
-  if (!videoPath || !fs.existsSync(videoPath)) return store
+  if (!videoPath) return store
 
-  const video = await probeVideo(videoPath).catch(() => null)
-  if (!video || video.error) return store
+  const video = await readVideoInfo(videoPath)
+  if (!video || video.error || !(video.width > 0 && video.height > 0)) return store
   if (video.width === store.width && video.height === store.height) return store
   return { ...store, height: video.height, width: video.width }
 }
