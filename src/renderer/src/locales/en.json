@@ -217,6 +217,7 @@
       },
 
       "tooltips": {
+        "changeVideo": "Change video file",
         "undo": "Undo",
         "redo": "Redo",
         "jobList": "Job list",

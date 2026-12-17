@@ -30,7 +30,7 @@
           </v-card-text>
 
           <v-card-actions>
-            <v-btn color="warning" @click="missingVideoDialog = false">
+            <v-btn color="warning" @click="ignoreMissingVideo">
               {{ $t('common.ignore') }}
             </v-btn>
 
@@ -332,19 +332,25 @@ export default {
   },
 
   watch: {
-    async 'mainStore.video'() {
-      await this.$nextTick()
+    // Immediate, because the player is only created once the project is loaded
+    'mainStore.video': {
+      async handler() {
+        await this.$nextTick()
 
-      const video = this.$refs.video
-      video?.load()
+        const video = this.$refs.video
+        video?.load()
 
-      if (!this.mainStore.video) return
+        if (!this.mainStore.video) return
 
-      const videoExists = await this.checkVideoExists(this.mainStore.video)
+        const videoExists = await this.checkVideoExists(this.mainStore.video)
 
-      if (!videoExists) {
-        this.missingVideoDialog = true
-      }
+        // The player is recreated when the layout changes, so remember a dismissal
+        if (!videoExists && this.tempStore.ignoredMissingVideo !== this.mainStore.video) {
+          this.missingVideoDialog = true
+        }
+      },
+
+      immediate: true
     },
 
     'tempStore.playJumpPosition'(newValue) {
@@ -408,13 +414,14 @@ export default {
     },
 
     async chooseNewVideoLocation() {
-      const newVideoLocation = await this.metaStore.chooseNewVideo()
+      const previousVideo = this.mainStore.video
+      if (!(await this.metaStore.relinkVideo())) return
 
       this.missingVideoDialog = false
-
-      if (!newVideoLocation) return
-
-      this.mainStore.openVideo(this.mainStore.id, newVideoLocation)
+      // The watcher only reloads the video when its path changes
+      if (this.mainStore.video === previousVideo) {
+        this.$refs.video.load()
+      }
     },
 
     durationChange(event) {
@@ -429,6 +436,11 @@ export default {
 
     forwardClicked() {
       this.$refs.video.currentTime += 1 / this.mainStore.fps
+    },
+
+    ignoreMissingVideo() {
+      this.tempStore.ignoredMissingVideo = this.mainStore.video
+      this.missingVideoDialog = false
     },
 
     jumpBackward() {

@@ -301,6 +301,37 @@ export const runScreenshotGeneration = (channel, videoPath, frame, videoId) => {
   })
 }
 
+// Returns a description of how the video differs from the project's, or null if they match
+const describeVideoMismatch = (project, video) => {
+  if (video.error) return 'The selected file could not be read as a video.'
+  // A missing or zero value (e.g. no frame count in a mediapkg) can't be compared
+  const differs = (a, b, tolerance) => a > 0 && b > 0 && Math.abs(a - b) > tolerance
+  const fpsDiffers = differs(video.fps, project.fps, FPS_TOLERANCE)
+  const lengthDiffers = differs(
+    video.numFrames,
+    project.numFrames,
+    project.numFrames * FRAME_COUNT_TOLERANCE
+  )
+  if (!fpsDiffers && !lengthDiffers) return null
+  return [
+    `Project: ${project.fps} fps, ${project.numFrames} frames`,
+    `Video: ${video.fps} fps, ${video.numFrames} frames`
+  ].join('\n')
+}
+
+const confirmMismatchedVideo = (mismatch, confirmLabel) => {
+  const choice = dialog.showMessageBoxSync({
+    buttons: [confirmLabel, 'Cancel'],
+    cancelId: 1,
+    defaultId: 1,
+    detail: `${mismatch}\n\nAnnotations and screenshots may not line up with this video.`,
+    message: 'The video does not seem to match this project.',
+    title: 'Video mismatch',
+    type: 'warning'
+  })
+  return choice === 0
+}
+
 export const getVideoInfo = (channel, videoPath, projectId) => {
   const worker = videoInfoWorker({ workerData: videoPath.replace('app://', '') })
   const job = jobManager.createWorkerJob(channel, 'video-info', worker, projectId)
@@ -332,6 +363,13 @@ export const getVideoInfo = (channel, videoPath, projectId) => {
         return
       }
       if (!checkCodecSupported(data.codecName)) {
+        resolve(false)
+        return
+      }
+      // A project that already has a video is being linked to a different file
+      const project = loadStore('main', projectId)
+      const mismatch = project?.fps ? describeVideoMismatch(project, data) : null
+      if (mismatch && !confirmMismatchedVideo(mismatch, 'Use anyway')) {
         resolve(false)
         return
       }
@@ -471,19 +509,6 @@ const reportImportFailure = (zipFile, error) => {
   }
 }
 
-// Returns a description of how the video differs from the project's, or null if they match
-const describeVideoMismatch = (project, video) => {
-  if (video.error) return 'The selected file could not be read as a video.'
-  const fpsDiffers = Math.abs(video.fps - project.fps) > FPS_TOLERANCE
-  const lengthDiffers =
-    Math.abs(video.numFrames - project.numFrames) > project.numFrames * FRAME_COUNT_TOLERANCE
-  if (!fpsDiffers && !lengthDiffers) return null
-  return [
-    `Project: ${project.fps} fps, ${project.numFrames} frames`,
-    `Video: ${video.fps} fps, ${video.numFrames} frames`
-  ].join('\n')
-}
-
 // The import never reads the video, so a wrong one would silently misalign everything
 const confirmVideoMatches = async (projectId, videoFile) => {
   const project = loadStore('main', projectId)
@@ -492,16 +517,7 @@ const confirmVideoMatches = async (projectId, videoFile) => {
   const mismatch = describeVideoMismatch(project, video)
   if (!mismatch) return true
 
-  const choice = dialog.showMessageBoxSync({
-    buttons: ['Import anyway', 'Cancel'],
-    cancelId: 1,
-    defaultId: 1,
-    detail: `${mismatch}\n\nAnnotations and screenshots may not line up with this video.`,
-    message: 'The video does not seem to match this project.',
-    title: 'Video mismatch',
-    type: 'warning'
-  })
-  return choice === 0
+  return confirmMismatchedVideo(mismatch, 'Import anyway')
 }
 
 export const importProject = (channel, videoFile, zipFile) => {

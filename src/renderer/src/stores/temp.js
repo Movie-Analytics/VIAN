@@ -13,6 +13,8 @@ export const useTempStore = defineStore('temp', {
   state: () => ({
     activeTimelineId: null,
     adjacentShot: null,
+    // Video path whose "file not found" dialog the user dismissed
+    ignoredMissingVideo: null,
     imageCache: new Map(),
     jobs: [],
     muted: false,

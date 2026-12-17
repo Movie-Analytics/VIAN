@@ -2,9 +2,26 @@
   <v-app-bar density="compact">
     <v-app-bar-title>
       {{ $t('app.title') }}
-      <span v-if="mainStore.video" class="text-body-2 text-medium-emphasis">{{
-        mainStore.video.split(/[\\/]/).pop()
-      }}</span>
+      <!--
+        Relinking re-reads the video, which the web version can't check yet.
+        Running jobs would deliver results from the old video.
+      -->
+      <v-btn
+        v-if="mainStore.video && electron"
+        v-tooltip="$t('pages.video.tooltips.changeVideo')"
+        :disabled="runningJobs"
+        class="text-medium-emphasis text-none"
+        size="small"
+        variant="text"
+        append-icon="mdi-swap-horizontal"
+        @click="metaStore.relinkVideo()"
+      >
+        {{ videoFileName }}
+      </v-btn>
+
+      <span v-else-if="mainStore.video" class="text-body-2 text-medium-emphasis">
+        {{ videoFileName }}
+      </span>
     </v-app-bar-title>
 
     <v-btn v-tooltip="$t('pages.video.tooltips.undo')" :disabled="!isUndoable" icon @click="undo">
@@ -656,6 +673,7 @@ import api from '@renderer/api'
 import { exportElanAnnotations } from '@renderer/importexport'
 import shortcuts from '@renderer/shortcuts'
 import { useMainStore } from '@renderer/stores/main'
+import { useMetaStore } from '@renderer/stores/meta'
 import { useTempStore } from '@renderer/stores/temp'
 import { useUndoStore } from '@renderer/stores/undo'
 import { useUndoableStore } from '@renderer/stores/undoable'
@@ -692,7 +710,7 @@ export default {
   }),
 
   computed: {
-    ...mapStores(useMainStore, useTempStore, useUndoableStore, useUndoStore),
+    ...mapStores(useMainStore, useMetaStore, useTempStore, useUndoableStore, useUndoStore),
 
     allTimelinesSelected() {
       return (
@@ -810,6 +828,10 @@ export default {
 
     someTimelinesSelected() {
       return this.exportSelectedTimelineIds.length > 0 && !this.allTimelinesSelected
+    },
+
+    videoFileName() {
+      return this.mainStore.video.split(/[\\/]/u).pop()
     }
   },
 
@@ -1053,6 +1075,8 @@ export default {
 
     async loadProject() {
       const projectId = this.$route.params.id
+      // Warn about a missing video again each time the project is opened
+      this.tempStore.ignoredMissingVideo = null
       try {
         await this.mainStore.loadStore(projectId)
       } catch (error) {
