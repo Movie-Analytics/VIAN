@@ -237,6 +237,24 @@ const probeVideo = (videoPath) =>
     worker.on('error', reject)
   })
 
+// A project stores its video's size when it is created or imported. That size
+// can be wrong: older versions ignored rotation, and imported projects carry the
+// size from the machine they were exported on. Re-read it from the video file.
+const withCurrentVideoSize = async (store) => {
+  const videoPath = store?.video?.replace('app://', '')
+  if (!videoPath || !fs.existsSync(videoPath)) return store
+
+  const video = await probeVideo(videoPath).catch(() => null)
+  if (!video || video.error) return store
+  if (video.width === store.width && video.height === store.height) return store
+  return { ...store, height: video.height, width: video.width }
+}
+
+export const loadProjectStore = (name, id) => {
+  const store = loadStore(name, id)
+  return name === 'main' ? withCurrentVideoSize(store) : store
+}
+
 // Shows an error and returns false if the video's codec can't be decoded
 const checkCodecSupported = (codecName) => {
   if (!UNSUPPORTED_CODECS.includes(codecName?.toLowerCase())) return true

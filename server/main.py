@@ -9,6 +9,7 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Annotated
 
+import video_reader  # type: ignore
 import webvtt
 from celery.result import AsyncResult
 from fastapi import Depends, FastAPI, File, HTTPException, UploadFile, status
@@ -153,6 +154,26 @@ async def save_store(
     return {'message': f'Store "{store.name}" saved successfully'}
 
 
+def with_current_video_size(store: dict) -> dict:
+    """Re-read the video's size, as the stored one can be wrong.
+
+    Older versions ignored rotation, and imported projects carry the size
+    from the machine they were exported on.
+    """
+    if not store.get('video'):
+        return store
+    video_path = get_path(VIDEO_UPLOAD_DIR) / store['video'].rsplit('/')[-1]
+    if not video_path.exists():
+        return store
+    reader = video_reader.VideoReader(str(video_path))  # type: ignore
+    if not reader.open():
+        return store
+    width, height = reader.get_width(), reader.get_height()
+    if width == store.get('width') and height == store.get('height'):
+        return store
+    return {**store, 'height': height, 'width': width}
+
+
 @app.post(API_PREFIX + 'load-store')
 async def load_store(
     store: LoadStore,
@@ -161,7 +182,8 @@ async def load_store(
 ) -> dict:
     dbstore = db.load_store(session, current_account, store.name, store.id)
     if dbstore:
-        return json.loads(dbstore.data)
+        data = json.loads(dbstore.data)
+        return with_current_video_size(data) if store.name == 'main' else data
     raise HTTPException(status_code=404, detail=f'Store "{store.name}" not found')
 
 
