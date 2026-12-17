@@ -30,7 +30,7 @@
           </v-card-text>
 
           <v-card-actions>
-            <v-btn color="warning" @click="missingVideoDialog = false">
+            <v-btn color="warning" @click="ignoreMissingVideo">
               {{ $t('common.ignore') }}
             </v-btn>
 
@@ -344,7 +344,8 @@ export default {
 
         const videoExists = await this.checkVideoExists(this.mainStore.video)
 
-        if (!videoExists) {
+        // The player is recreated when the layout changes, so remember a dismissal
+        if (!videoExists && this.tempStore.ignoredMissingVideo !== this.mainStore.video) {
           this.missingVideoDialog = true
         }
       },
@@ -413,8 +414,14 @@ export default {
     },
 
     async chooseNewVideoLocation() {
-      await this.metaStore.relinkVideo()
+      const previousVideo = this.mainStore.video
+      if (!(await this.metaStore.relinkVideo())) return
+
       this.missingVideoDialog = false
+      // The watcher only reloads the video when its path changes
+      if (this.mainStore.video === previousVideo) {
+        this.$refs.video.load()
+      }
     },
 
     durationChange(event) {
@@ -429,6 +436,11 @@ export default {
 
     forwardClicked() {
       this.$refs.video.currentTime += 1 / this.mainStore.fps
+    },
+
+    ignoreMissingVideo() {
+      this.tempStore.ignoredMissingVideo = this.mainStore.video
+      this.missingVideoDialog = false
     },
 
     jumpBackward() {
