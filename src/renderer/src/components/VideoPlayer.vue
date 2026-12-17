@@ -408,13 +408,8 @@ export default {
     },
 
     async chooseNewVideoLocation() {
-      const newVideoLocation = await this.metaStore.chooseNewVideo()
-
+      await this.metaStore.relinkVideo()
       this.missingVideoDialog = false
-
-      if (!newVideoLocation) return
-
-      this.mainStore.openVideo(this.mainStore.id, newVideoLocation)
     },
 
     durationChange(event) {

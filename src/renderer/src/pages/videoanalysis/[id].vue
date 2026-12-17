@@ -2,9 +2,17 @@
   <v-app-bar density="compact">
     <v-app-bar-title>
       {{ $t('app.title') }}
-      <span v-if="mainStore.video" class="text-body-2 text-medium-emphasis">{{
-        mainStore.video.split(/[\\/]/).pop()
-      }}</span>
+      <v-btn
+        v-if="mainStore.video"
+        v-tooltip="$t('pages.video.tooltips.changeVideo')"
+        class="text-medium-emphasis text-none"
+        size="small"
+        variant="text"
+        append-icon="mdi-swap-horizontal"
+        @click="metaStore.relinkVideo()"
+      >
+        {{ mainStore.video.split(/[\\/]/).pop() }}
+      </v-btn>
     </v-app-bar-title>
 
     <v-btn v-tooltip="$t('pages.video.tooltips.undo')" :disabled="!isUndoable" icon @click="undo">
@@ -656,6 +664,7 @@ import api from '@renderer/api'
 import { exportElanAnnotations } from '@renderer/importexport'
 import shortcuts from '@renderer/shortcuts'
 import { useMainStore } from '@renderer/stores/main'
+import { useMetaStore } from '@renderer/stores/meta'
 import { useTempStore } from '@renderer/stores/temp'
 import { useUndoStore } from '@renderer/stores/undo'
 import { useUndoableStore } from '@renderer/stores/undoable'
@@ -692,7 +701,7 @@ export default {
   }),
 
   computed: {
-    ...mapStores(useMainStore, useTempStore, useUndoableStore, useUndoStore),
+    ...mapStores(useMainStore, useMetaStore, useTempStore, useUndoableStore, useUndoStore),
 
     allTimelinesSelected() {
       return (

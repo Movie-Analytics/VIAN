@@ -219,6 +219,7 @@
       },
 
       "tooltips": {
+        "changeVideo": "Videodatei ändern",
         "undo": "Rückgängig",
         "redo": "Wiederholen",
         "jobList": "Jobliste",

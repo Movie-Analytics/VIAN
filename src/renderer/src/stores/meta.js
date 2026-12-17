@@ -66,6 +66,13 @@ export const useMetaStore = defineStore('meta', {
       this.projects.push(project)
       return project.id
     },
+    // Points the open project at a different video file and keeps its annotations
+    async relinkVideo() {
+      const newVideoLocation = await this.chooseNewVideo()
+      if (!newVideoLocation) return
+      const mainStore = useMainStore()
+      await mainStore.openVideo(mainStore.id, newVideoLocation)
+    },
     renameProject(projectId, newName) {
       const project = this.projects.find((p) => p.id === projectId)
       if (project) {
