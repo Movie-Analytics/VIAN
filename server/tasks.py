@@ -61,6 +61,17 @@ def get_video_info(video: str, job: int) -> dict|None:
         raise
 
 
+@celery_app.task(name='video size')
+def get_video_size(video: str) -> tuple[float, float]|None:
+    reader = video_reader.VideoReader(video)  # type: ignore
+    if not reader.open():
+        return None
+    width, height = reader.get_width(), reader.get_height()
+    if width <= 0 or height <= 0:
+        return None
+    return width, height
+
+
 @celery_app.task(name='shotboundary detection', bind=True)
 def shotboundary_detection(self: Task, video: str, job: int) -> list|None:
     logger.info('Starting shotboundary detection')

@@ -16,7 +16,7 @@ import {
   importProject,
   jobManager,
   listMediaPkgTracks,
-  loadStore,
+  loadProjectStore,
   loadSubtitles,
   logError,
   openVideoDialog,
@@ -151,7 +151,7 @@ process.on('unhandledRejection', (reason) => {
 ipcMain.handle('open-video', () => openVideoDialog())
 ipcMain.handle('load-subtitles', (_event, projectId) => loadSubtitles(projectId))
 ipcMain.on('terminate-job', (channel, jobId) => terminateJob(channel, jobId))
-ipcMain.handle('load-store', (_event, name, id) => loadStore(name, id))
+ipcMain.handle('load-store', (_event, name, id) => loadProjectStore(name, id))
 ipcMain.on('save-store', (_channel, name, store) => saveStore(name, store))
 ipcMain.on('run-shotboundary-detection', (channel, path, projectId) =>
   runShotBoundaryDetection(channel, path, projectId)
