@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 import shutil
@@ -9,7 +10,6 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Annotated
 
-import video_reader  # type: ignore
 import webvtt
 from celery.result import AsyncResult
 from fastapi import Depends, FastAPI, File, HTTPException, UploadFile, status
@@ -35,6 +35,9 @@ from config import (
 )
 
 logger = logging.getLogger(__name__)
+
+# Seconds that opening a project waits for the video size
+VIDEO_SIZE_TIMEOUT = 5
 
 
 @asynccontextmanager
@@ -154,21 +157,34 @@ async def save_store(
     return {'message': f'Store "{store.name}" saved successfully'}
 
 
-def with_current_video_size(store: dict) -> dict:
+async def with_current_video_size(store: dict) -> dict:
     """Re-read the video's size, as the stored one can be wrong.
 
     Older versions ignored rotation, and imported projects carry the size
-    from the machine they were exported on.
+    from the machine they were exported on. The video is read by a Celery
+    worker, like all other video work, and opening a project does not wait
+    longer than VIDEO_SIZE_TIMEOUT seconds for it.
     """
     if not store.get('video'):
         return store
     video_path = get_path(VIDEO_UPLOAD_DIR) / store['video'].rsplit('/')[-1]
     if not video_path.exists():
         return store
-    reader = video_reader.VideoReader(str(video_path))  # type: ignore
-    if not reader.open():
+    try:
+        size = await asyncio.wait_for(
+            asyncio.to_thread(
+                lambda: tasks.get_video_size.delay(  # type: ignore
+                    str(video_path)
+                ).get(timeout=VIDEO_SIZE_TIMEOUT)
+            ),
+            timeout=VIDEO_SIZE_TIMEOUT,
+        )
+    except Exception:
+        logger.exception('Could not read the video size of %s', video_path)
         return store
-    width, height = reader.get_width(), reader.get_height()
+    if not size:
+        return store
+    width, height = size
     if width == store.get('width') and height == store.get('height'):
         return store
     return {**store, 'height': height, 'width': width}
@@ -183,7 +199,7 @@ async def load_store(
     dbstore = db.load_store(session, current_account, store.name, store.id)
     if dbstore:
         data = json.loads(dbstore.data)
-        return with_current_video_size(data) if store.name == 'main' else data
+        return await with_current_video_size(data) if store.name == 'main' else data
     raise HTTPException(status_code=404, detail=f'Store "{store.name}" not found')
 
 
