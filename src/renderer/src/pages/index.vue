@@ -137,7 +137,7 @@
                 <v-file-input
                   v-model="importVideoFile"
                   :label="$t('pages.index.importDialog.video')"
-                  accept="video/mp4"
+                  accept="video/mp4,video/quicktime"
                 ></v-file-input>
 
                 <v-file-input
@@ -151,7 +151,7 @@
                 <v-file-input
                   v-model="importMediaPkgVideoFile"
                   :label="$t('pages.index.importDialog.video')"
-                  accept="video/mp4"
+                  accept="video/mp4,video/quicktime"
                 ></v-file-input>
 
                 <v-file-input
