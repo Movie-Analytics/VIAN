@@ -332,19 +332,24 @@ export default {
   },
 
   watch: {
-    async 'mainStore.video'() {
-      await this.$nextTick()
+    // Immediate, because the player is only created once the project is loaded
+    'mainStore.video': {
+      async handler() {
+        await this.$nextTick()
 
-      const video = this.$refs.video
-      video?.load()
+        const video = this.$refs.video
+        video?.load()
 
-      if (!this.mainStore.video) return
+        if (!this.mainStore.video) return
 
-      const videoExists = await this.checkVideoExists(this.mainStore.video)
+        const videoExists = await this.checkVideoExists(this.mainStore.video)
 
-      if (!videoExists) {
-        this.missingVideoDialog = true
-      }
+        if (!videoExists) {
+          this.missingVideoDialog = true
+        }
+      },
+
+      immediate: true
     },
 
     'tempStore.playJumpPosition'(newValue) {
