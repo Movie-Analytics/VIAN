@@ -78,7 +78,13 @@
       "tabs": {
         "info": "Info",
         "segmentation": "Segmentierung",
-        "annotation": "Annotation"
+        "annotation": "Annotation",
+        "notes": "Notizen"
+      },
+
+      "notes": {
+        "label": "Projektnotizen",
+        "hint": "Wird mit dem Projekt gespeichert und beim Export mitgenommen"
       },
 
       "info": {
@@ -440,7 +446,7 @@
     },
     "inspector": {
       "title": "Inspector",
-      "description": "Segmentierung listet die Segmente der ausgewählten Spur, Annotation zeigt Notizen und Vokabular des ausgewählten Segments und Info beschreibt die Videodatei."
+      "description": "Segmentierung listet die Segmente der ausgewählten Spur, Annotation zeigt Notizen und Vokabular des ausgewählten Segments Info beschreibt die Videodatei und Notizen enthält deine Notizen zum ganzen Projekt."
     },
     "timeline": {
       "title": "Timeline",

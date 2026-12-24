@@ -12,6 +12,8 @@ export const useMainStore = defineStore('main', {
     height: null,
     id: null,
     inspectorTab: null,
+    // Free text about the whole project, saved with it
+    notes: '',
     numFrames: null,
     pixelFormat: null,
     playbackRate: 1,

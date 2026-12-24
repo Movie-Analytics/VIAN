@@ -8,6 +8,8 @@
       <v-tab value="selection">{{ $t('pages.video.tabs.annotation') }}</v-tab>
 
       <v-tab value="info">{{ $t('pages.video.tabs.info') }}</v-tab>
+
+      <v-tab value="notes">{{ $t('pages.video.tabs.notes') }}</v-tab>
     </v-tabs>
 
     <v-card-text class="d-flex flex-1-1 flex-column height-min-0">
@@ -54,6 +56,18 @@
             {{ $t('pages.video.info.bitRate') }}: {{ bitRateReadable }}
           </p>
         </v-tabs-window-item>
+
+        <v-tabs-window-item value="notes" class="h-100 overflow-y-auto">
+          <v-textarea
+            :model-value="notesBuffer"
+            :label="$t('pages.video.notes.label')"
+            :hint="$t('pages.video.notes.hint')"
+            persistent-hint
+            rows="8"
+            auto-grow
+            @update:model-value="updateNotes"
+          ></v-textarea>
+        </v-tabs-window-item>
       </v-tabs-window>
     </v-card-text>
   </v-card>
@@ -70,6 +84,13 @@ import { useUndoableStore } from '@renderer/stores/undoable'
 export default {
   name: 'VideoInspector',
   components: { ShotDetail, ShotList },
+
+  data: () => ({
+    // Typing is collected here and written to the store once it pauses. Each store
+    // change is saved separately, and on the web those saves can arrive out of order.
+    notesBuffer: '',
+    notesTimeout: null
+  }),
 
   computed: {
     ...mapStores(useMainStore, useUndoableStore),
@@ -97,6 +118,37 @@ export default {
     videoPath() {
       if (!this.mainStore.video) return null
       return this.mainStore.video.replace(/^app:\/\//u, '')
+    }
+  },
+
+  watch: {
+    'mainStore.notes': {
+      handler(notes) {
+        if (this.notesTimeout === null) this.notesBuffer = notes
+      },
+
+      immediate: true
+    }
+  },
+
+  beforeUnmount() {
+    // Keep what was typed just before leaving the project or switching the layout
+    if (this.notesTimeout !== null) this.saveNotes()
+  },
+
+  methods: {
+    saveNotes() {
+      clearTimeout(this.notesTimeout)
+      this.notesTimeout = null
+      // A patch is saved right away. The project page clears the store as it closes,
+      // so a plain assignment would be saved too late, without the project's id.
+      this.mainStore.$patch({ notes: this.notesBuffer })
+    },
+
+    updateNotes(notes) {
+      this.notesBuffer = notes
+      clearTimeout(this.notesTimeout)
+      this.notesTimeout = setTimeout(this.saveNotes, 500)
     }
   }
 }
