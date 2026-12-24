@@ -76,7 +76,13 @@
       "tabs": {
         "info": "Info",
         "segmentation": "Segmentation",
-        "annotation": "Annotation"
+        "annotation": "Annotation",
+        "notes": "Notes"
+      },
+
+      "notes": {
+        "label": "Project notes",
+        "hint": "Saved with the project and included when you export it"
       },
 
       "info": {
@@ -438,7 +444,7 @@
     },
     "inspector": {
       "title": "Inspector",
-      "description": "Segmentation lists the segments of the selected track, Annotation shows the notes and vocabulary of the selected segment, and Info describes the video file."
+      "description": "Segmentation lists the segments of the selected track, Annotation shows the notes and vocabulary of the selected segment, Info describes the video file, and Notes holds your notes on the whole project."
     },
     "timeline": {
       "title": "Timeline",

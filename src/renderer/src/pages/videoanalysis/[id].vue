@@ -927,6 +927,12 @@ export default {
     api.unregisterVideoViewCallbacks()
   },
 
+  unmounted() {
+    // The store outlives the page. Cleared, the next project starts from defaults,
+    // and changes made before its id is set can't be saved into this project.
+    this.mainStore.$reset()
+  },
+
   methods: {
     exportAnnotationsCsv(includeScreenshots) {
       api.exportAnnotations(
